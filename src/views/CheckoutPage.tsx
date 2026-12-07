@@ -712,10 +712,7 @@ function CheckoutShell({ children, minimal }: { children: ReactNode; minimal?: b
     <div className="checkout-shell">
       <header className="ckheader">
         <Link to="/" className="brand" aria-label="Mimbral inicio">
-          <span className="brand__mark" aria-hidden>
-            <svg viewBox="0 0 44 40" width="100%" height="100%"><path d="M7 31 16 9h6L13 31z" fill="#fff" /><path d="M19 31 28 9h6l-9 22z" fill="#fff" /><path d="M31 31 37 16v15z" fill="#e1251b" /></svg>
-          </span>
-          <span className="brand__text">Mimbral<small className="brand__mts">MTS</small></span>
+          <img src="/brand/logo-mimbral.svg" alt="Mimbral MTS" className="brand__logo" width={300} height={72} />
         </Link>
         <span className="ckheader__safe"><Icon name="lock" /> Compra segura</span>
         <Link to="/ayuda" className="ckheader__help"><Icon name="headset" /> Ayuda</Link>

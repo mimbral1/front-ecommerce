@@ -28,10 +28,20 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
 export default async function Page({ params }: Params) {
   const page = await getPage(params.slug)
   const initial = page ? page.products.map((c) => cardToProduct(c, page.category.slug)) : undefined
+  // Categoría del catálogo (nombre, subcategorías, ruta y total) para la vista.
+  const initialCategory = page
+    ? {
+        name: page.category.name,
+        slug: page.category.slug,
+        subcategories: page.subcategories ?? [],
+        breadcrumbs: page.breadcrumbs ?? [],
+        total: page.total,
+      }
+    : undefined
   return (
     <>
       <JsonLd data={page?.seo?.structuredData} />
-      <CategoryPage initialProducts={initial} />
+      <CategoryPage initialProducts={initial} initialCategory={initialCategory} />
     </>
   )
 }

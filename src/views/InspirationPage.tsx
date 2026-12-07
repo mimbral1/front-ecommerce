@@ -16,8 +16,8 @@ const ideas: Idea[] = [
   { title: 'Living luminoso con iluminación LED', tag: 'Iluminación', from: '#6b4fa0', to: '#4a3578', cat: 'decoracion' },
   { title: 'Terraza lista para el verano', tag: 'Jardín', from: '#3f9d2f', to: '#2c6f21', cat: 'jardin' },
   { title: 'Pisos flotantes que transforman', tag: 'Pisos', from: '#a9743f', to: '#7c5026', cat: 'pisos' },
-  { title: 'Cocina moderna y funcional', tag: 'Cocina', from: '#173a8a', to: '#102a63', cat: 'cocina' },
-  { title: 'Equipa tu taller', tag: 'Herramientas', from: '#b21d15', to: '#7a1d15', cat: 'herramientas' },
+  { title: 'Cocina moderna y funcional', tag: 'Cocina', from: '#213663', to: '#16253f', cat: 'cocina' },
+  { title: 'Equipa tu taller', tag: 'Herramientas', from: '#911d1d', to: '#7a1d15', cat: 'herramientas' },
 ]
 
 export default function InspirationPage() {

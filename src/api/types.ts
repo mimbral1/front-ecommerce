@@ -86,7 +86,9 @@ export interface BffSearchPage {
 }
 
 export interface BffCategoryPage {
-  category: { id: string; name: string; slug: string }
+  category: { id: string; name: string; slug: string; reference?: string | null }
+  /** Subcategorías activas (para bajar de nivel). */
+  subcategories?: { id: string; name: string; slug: string }[]
   breadcrumbs: { label: string; url: string }[]
   banners: unknown[]
   total: number
@@ -242,7 +244,19 @@ export interface BffMenuItem {
 /** Respuesta de GET /navigation: menú editorial (CMS) + categorías raíz (catálogo). */
 export interface BffNavigation {
   menu: { id: string; code: string; name: string; items: BffMenuItem[] } | null
-  categories: { id: string; name: string; reference: string | null }[]
+  categories: { id: string; name: string; reference: string | null; slug?: string }[]
+  /** Árbol de categorías ACTIVAS del catálogo (raíces con hijos). */
+  categoryTree?: BffCategoryNode[]
+}
+
+/** Nodo del árbol de categorías del catálogo (GET /navigation → categoryTree). */
+export interface BffCategoryNode {
+  id: string
+  name: string
+  /** Slug único: `/categoria/<slug>`. */
+  slug: string
+  reference: string | null
+  children: BffCategoryNode[]
 }
 
 /* ------------------------------ Autenticación --------------------------- */

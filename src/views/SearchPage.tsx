@@ -2,9 +2,10 @@
 
 import { useMemo } from 'react'
 import { Link, useSearchParams } from '@/nav'
-import { categories, products } from '@/data/products'
 import ProductCard from '@/components/ProductCard'
-import { CategoryIcon } from '@/components/Icon'
+import Icon from '@/components/Icon'
+import { useCategoryTree } from '@/context/CategoryTreeContext'
+import { matchNavCategories } from '@/lib/categoryTree'
 import { ProductGridSkeleton } from '@/components/Skeleton'
 import { useBriefLoading } from '@/hooks/useBriefLoading'
 import { useSearchProducts } from '@/hooks/useBffCatalog'
@@ -19,14 +20,12 @@ export default function SearchPage() {
   const loading = briefLoading || bffLoading
 
   // Categorías relacionadas (por coincidencia en sus productos) para el estado vacío.
+  // Categorías del catálogo cuyo nombre coincide con lo buscado; si ninguna, las principales.
+  const { roots } = useCategoryTree()
   const related = useMemo(() => {
-    if (!q) return categories.slice(0, 6)
-    const ids = new Set(
-      products.filter((p) => `${p.name} ${p.brand}`.toLowerCase().includes(q)).map((p) => p.categoryId),
-    )
-    const rel = categories.filter((c) => ids.has(c.id))
-    return (rel.length ? rel : categories).slice(0, 6)
-  }, [q])
+    const rel = q ? matchNavCategories(roots, q, 6) : []
+    return rel.length ? rel : roots.slice(0, 6)
+  }, [q, roots])
 
   return (
     <div className="container">
@@ -48,8 +47,8 @@ export default function SearchPage() {
           <p>Escribe el nombre de un producto, una marca o un código. O explora por categoría:</p>
           <div className="noresults__cats">
             {related.map((c) => (
-              <Link key={c.id} to={`/categoria/${c.slug}`} className="noresults__cat">
-                <CategoryIcon id={c.id} /> {c.name}
+              <Link key={c.id} to={c.href} className="noresults__cat">
+                <Icon name={c.icon} /> {c.name}
               </Link>
             ))}
           </div>
@@ -65,8 +64,8 @@ export default function SearchPage() {
           </ul>
           <div className="noresults__cats">
             {related.map((c) => (
-              <Link key={c.id} to={`/categoria/${c.slug}`} className="noresults__cat">
-                <CategoryIcon id={c.id} /> {c.name}
+              <Link key={c.id} to={c.href} className="noresults__cat">
+                <Icon name={c.icon} /> {c.name}
               </Link>
             ))}
           </div>

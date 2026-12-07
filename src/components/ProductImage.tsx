@@ -20,6 +20,16 @@ function hueFor(id: string): number {
   return h
 }
 
+/** Degradados (claro → oscuro) de la paleta oficial: primarios y secundarios. */
+export const TILE_PAIRS: ReadonlyArray<[string, string]> = [
+  ['#284270', '#16253f'], // azul
+  ['#d93a3a', '#911d1d'], // rojo
+  ['#5f92de', '#4874a6'], // celeste
+  ['#45914b', '#244c27'], // verde
+  ['#e96737', '#c04f00'], // naranjo
+  ['#785fdb', '#504899'], // morado
+]
+
 export default function ProductImage({ product, className, variant = 0 }: Props) {
   // Si el producto trae imagen real (BFF), se muestra; ante error se cae al tile.
   const [broken, setBroken] = useState(false)
@@ -31,8 +41,9 @@ export default function ProductImage({ product, className, variant = 0 }: Props)
       </div>
     )
   }
-  const c1 = `hsl(${hue} 50% 47%)`
-  const c2 = `hsl(${(hue + 24) % 360} 55% 33%)`
+  // Fondo del producto sin foto: un degradado de la paleta oficial de Mimbral
+  // (antes un tono HSL al azar, fuera de marca). Siempre el mismo por producto.
+  const [c1, c2] = TILE_PAIRS[hue % TILE_PAIRS.length]
   return (
     <div
       className={`pimg ${className ?? ''}`}
