@@ -2,13 +2,16 @@
 
 import { useMemo, useState } from 'react'
 import { Link, useParams } from '@/nav'
-import { categories, getCategory } from '@/data/products'
+import { getCategory } from '@/data/products'
+import { useCategoryTree } from '@/context/CategoryTreeContext'
+import { findNavCategory } from '@/lib/categoryTree'
 import { availabilityFor } from '@/utils/catalog'
 import { useApp } from '@/context/AppContext'
 import ProductCard from '@/components/ProductCard'
+import { TILE_PAIRS } from '@/components/ProductImage'
 import ProductTable from '@/components/ProductTable'
 import PriceViewToggle from '@/components/PriceViewToggle'
-import Icon, { CategoryIcon, subcatIconName, type IconName } from '@/components/Icon'
+import Icon, { subcatIconName, type IconName } from '@/components/Icon'
 import { ProductGridSkeleton } from '@/components/Skeleton'
 import { useBriefLoading } from '@/hooks/useBriefLoading'
 import { useCategoryProducts } from '@/hooks/useBffCatalog'
@@ -22,10 +25,68 @@ function subcatHue(s: string): number {
   return h
 }
 
-export default function CategoryPage({ initialProducts }: { initialProducts?: import('@/types').Product[] } = {}) {
+/** Categoría tal como la entrega el BFF en el servidor (catálogo, sólo activas). */
+export interface InitialCategory {
+  name: string
+  slug: string
+  subcategories: { name: string; slug: string }[]
+  breadcrumbs: { label: string; url: string }[]
+  total?: number
+}
+
+/** Vista unificada de la categoría: del catálogo (BFF) o de la maqueta. */
+interface CategoryView {
+  id: string
+  name: string
+  slug: string
+  icon: IconName
+  blurb?: string
+  /** Subcategorías: con href (catálogo, se navega) o sólo nombre (maqueta, filtra). */
+  subcats: { name: string; href?: string }[]
+  /** Ruta desde la raíz (sin «Inicio»). */
+  path: { label: string; url: string }[]
+  total?: number
+}
+
+export default function CategoryPage({ initialProducts, initialCategory }: { initialProducts?: import('@/types').Product[]; initialCategory?: InitialCategory } = {}) {
   const { slug = '' } = useParams()
   const { mode } = useApp()
-  const category = getCategory(slug)
+  const { roots } = useCategoryTree()
+  const category = useMemo<CategoryView | null>(() => {
+    const hit = findNavCategory(roots, slug)
+    if (initialCategory) {
+      return {
+        id: hit?.node.id ?? initialCategory.slug,
+        name: initialCategory.name,
+        slug: initialCategory.slug,
+        icon: hit?.path[0]?.icon ?? subcatIconName(initialCategory.name),
+        subcats: initialCategory.subcategories.map((c) => ({ name: c.name, href: `/categoria/${c.slug}` })),
+        path: initialCategory.breadcrumbs.filter((b) => b.url !== '/'),
+        total: initialCategory.total,
+      }
+    }
+    if (hit && hit.node.href.startsWith('/categoria/') && hit.node.slug === slug && !getCategory(slug)) {
+      return {
+        id: hit.node.id,
+        name: hit.node.name,
+        slug: hit.node.slug,
+        icon: hit.path[0]?.icon ?? hit.node.icon,
+        subcats: hit.node.children.map((c) => ({ name: c.name, href: c.href })),
+        path: hit.path.map((n) => ({ label: n.name, url: n.href })),
+      }
+    }
+    const mock = getCategory(slug)
+    if (!mock) return null
+    return {
+      id: mock.id,
+      name: mock.name,
+      slug: mock.slug,
+      icon: mock.icon as IconName,
+      blurb: mock.blurb,
+      subcats: (mock.subcats ?? []).map((name) => ({ name })),
+      path: [{ label: mock.name, url: `/categoria/${mock.slug}` }],
+    }
+  }, [roots, slug, initialCategory])
   const [sort, setSort] = useState<SortKey>('relevancia')
   const [onlyOffers, setOnlyOffers] = useState(false)
   const [pickup, setPickup] = useState(false)
@@ -41,6 +102,8 @@ export default function CategoryPage({ initialProducts }: { initialProducts?: im
   const loading = briefLoading || bffLoading
   const brandList = useMemo(() => Array.from(new Set(all.map((p) => p.brand))).sort(), [all])
   const subcatTiles = category?.subcats ?? []
+  const filtersActive = onlyOffers || pickup || delivery || brands.length > 0 || subcat !== null
+  const resultCount = !filtersActive && category?.total != null ? category.total : null
 
   const items = useMemo(() => {
     let list = all
@@ -102,10 +165,10 @@ export default function CategoryPage({ initialProducts }: { initialProducts?: im
       <div className="filters__group">
         <h4>Otras categorías</h4>
         <ul className="filters__cats">
-          {categories.map((c) => (
+          {roots.map((c) => (
             <li key={c.id}>
-              <Link to={`/categoria/${c.slug}`} className={c.id === category.id ? 'is-active' : ''}>
-                <CategoryIcon id={c.id} /> {c.name}
+              <Link to={c.href} className={c.href === category.path[0]?.url ? 'is-active' : ''}>
+                <Icon name={c.icon} /> {c.name}
               </Link>
             </li>
           ))}
@@ -131,28 +194,40 @@ export default function CategoryPage({ initialProducts }: { initialProducts?: im
   return (
     <div className="container catpage">
       <nav className="breadcrumb breadcrumb--cat" aria-label="Ruta de navegación">
-        <Link to="/">Inicio</Link> <span aria-hidden>/</span> <span>{category.name}</span> <span aria-hidden>/</span> <strong>{subcat ?? 'Todo'}</strong>
+        <Link to="/">Inicio</Link>
+        {category.path.slice(0, -1).map((b) => (
+          <span key={b.url}> <span aria-hidden>/</span> <Link to={b.url}>{b.label}</Link></span>
+        ))}
+        {' '}<span aria-hidden>/</span> {subcat ? <><Link to={`/categoria/${category.slug}`}>{category.name}</Link> <span aria-hidden>/</span> <strong>{subcat}</strong></> : <strong>{category.name}</strong>}
       </nav>
 
       {subcatTiles.length ? (
         <section className="subrail" aria-label="Subcategorías destacadas">
-          {subcatTiles.map((name) => {
+          {subcatTiles.map(({ name, href }) => {
             const hue = subcatHue(name)
             const mediaStyle = {
-              ['--c1' as string]: `hsl(${hue} 52% 46%)`,
-              ['--c2' as string]: `hsl(${(hue + 26) % 360} 58% 33%)`,
+              // Degradado de la paleta oficial (mismo criterio que los productos sin foto).
+              ['--c1' as string]: TILE_PAIRS[hue % TILE_PAIRS.length][0],
+              ['--c2' as string]: TILE_PAIRS[hue % TILE_PAIRS.length][1],
             }
-            return (
-              <button key={name} className={`subtile ${subcat === name ? 'is-active' : ''}`} aria-pressed={subcat === name} onClick={() => setSubcat(subcat === name ? null : name)}>
+            const inner = (
+              <>
                 <span className="subtile__media" style={mediaStyle}>
-                  <Icon name={subcatIconName(name, category.icon as IconName)} />
+                  <Icon name={subcatIconName(name, category.icon)} />
                 </span>
                 <span>{name}</span>
+              </>
+            )
+            return href ? (
+              <Link key={name} to={href} className="subtile">{inner}</Link>
+            ) : (
+              <button key={name} className={`subtile ${subcat === name ? 'is-active' : ''}`} aria-pressed={subcat === name} onClick={() => setSubcat(subcat === name ? null : name)}>
+                {inner}
               </button>
             )
           })}
           <button className={`subtile subtile--all ${!subcat ? 'is-active' : ''}`} aria-pressed={!subcat} onClick={() => setSubcat(null)}>
-            <span className="subtile__media subtile__media--all"><CategoryIcon id={category.id} /></span>
+            <span className="subtile__media subtile__media--all"><Icon name={category.icon} /></span>
             <span>Ver todo</span>
           </button>
         </section>
@@ -163,7 +238,7 @@ export default function CategoryPage({ initialProducts }: { initialProducts?: im
           <div className="filters__summary">
             <span>{category.name}</span>
             <strong>{subcat ?? 'Todo el catálogo'}</strong>
-            <small>{items.length} resultados</small>
+            <small>{resultCount ?? items.length} resultados</small>
           </div>
           <div className="filters__top">
             <h3>Filtrar</h3>
@@ -186,7 +261,7 @@ export default function CategoryPage({ initialProducts }: { initialProducts?: im
               <button className="toolbar__filter" onClick={() => setFiltersOpen(true)}>
                 <Icon name="filter" /> Filtros{activeCount ? <span className="toolbar__count">{activeCount}</span> : null}
               </button>
-              <span className="toolbar__results" aria-live="polite">{items.length} {items.length === 1 ? 'producto' : 'productos'}</span>
+              <span className="toolbar__results" aria-live="polite">{resultCount ?? items.length} {(resultCount ?? items.length) === 1 ? 'producto' : 'productos'}</span>
             </div>
             <div className="toolbar__right">
               {mode === 'b2b' && <PriceViewToggle className="toolbar__pv" />}

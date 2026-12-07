@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import { useNavigate } from '@/nav'
-import { categories, products } from '@/data/products'
+import { products } from '@/data/products'
+import { useCategoryTree } from '@/context/CategoryTreeContext'
+import { matchNavCategories } from '@/lib/categoryTree'
 import ProductImage from './ProductImage'
 import Icon from './Icon'
 import { formatCLP } from '@/utils/format'
@@ -25,6 +27,7 @@ function readRecent(): string[] {
 export default function SearchBar() {
   const navigate = useNavigate()
   const { mode, customer } = useApp()
+  const { roots } = useCategoryTree()
   const [q, setQ] = useState('')
   const [open, setOpen] = useState(false)
   const [recent, setRecent] = useState<string[]>(readRecent)
@@ -45,10 +48,10 @@ export default function SearchBar() {
     const prods = products
       .filter((p) => `${p.name} ${p.brand} ${p.sku}`.toLowerCase().includes(term))
       .slice(0, 6)
-    const cats = categories.filter((c) => c.name.toLowerCase().includes(term)).slice(0, 4)
+    const cats = matchNavCategories(roots, term, 4)
     const brs = brands.filter((b) => b.toLowerCase().includes(term)).slice(0, 4)
     return { prods, cats, brs, empty: prods.length + cats.length + brs.length === 0 }
-  }, [term])
+  }, [term, roots])
 
   const commit = (text: string) => {
     const t = text.trim()
@@ -75,7 +78,7 @@ export default function SearchBar() {
       <form className="search" onSubmit={submit} role="search">
         <input
           type="search"
-          placeholder={mode === 'b2b' ? 'Busca por SKU, lista, obra o producto mayorista…' : 'Buscar cemento, pinturas, herramientas…'}
+          placeholder={mode === 'b2b' ? 'Busca por SKU, lista, obra o producto mayorista…' : '¿Qué estás buscando hoy?'}
           value={q}
           onChange={(e) => { setQ(e.target.value); setOpen(true) }}
           onFocus={() => setOpen(true)}
@@ -115,7 +118,7 @@ export default function SearchBar() {
                 <div className="ac__sec">
                   <div className="ac__head"><span>Categorías</span></div>
                   {sugg.cats.map((c) => (
-                    <button key={c.id} className="ac__row ac__row--term" onClick={() => { setOpen(false); navigate(`/categoria/${c.slug}`) }}>
+                    <button key={c.id} className="ac__row ac__row--term" onClick={() => { setOpen(false); navigate(c.href) }}>
                       <Icon name="filter" /> {c.name}
                     </button>
                   ))}
@@ -158,8 +161,8 @@ export default function SearchBar() {
                 </button>
               )}
               <div className="ac__chips">
-                {categories.slice(0, 6).map((c) => (
-                  <button key={c.id} className="ac__chip" onClick={() => { setOpen(false); navigate(`/categoria/${c.slug}`) }}>{c.name}</button>
+                {roots.slice(0, 6).map((c) => (
+                  <button key={c.id} className="ac__chip" onClick={() => { setOpen(false); navigate(c.href) }}>{c.name}</button>
                 ))}
               </div>
             </div>

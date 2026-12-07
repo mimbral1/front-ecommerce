@@ -1,30 +1,39 @@
 'use client'
 
 import { Link } from '@/nav'
-import { categories } from '@/data/products'
+import { useCategoryTree } from '@/context/CategoryTreeContext'
+import { rootHrefByIcon } from '@/lib/categoryTree'
 import { cmsProductSections, cmsSlides, cmsStripBanners, useBffHome } from '@/hooks/useBffHome'
 import { useApp } from '@/context/AppContext'
 import ProductCard from '@/components/ProductCard'
 import B2BDashboard from '@/components/B2BDashboard'
 import HeroCarousel, { type Slide } from '@/components/HeroCarousel'
-import Icon, { CategoryIcon, type IconName } from '@/components/Icon'
+import Icon, { type IconName } from '@/components/Icon'
 
-const b2cSlides: Slide[] = [
-  { id: 's1', bg: 'linear-gradient(120deg,#102a63,#1f4aa8)', eyebrow: 'Temporada de invierno', title: 'Tu hogar más cálido con Mimbral', ctaLabel: 'Ver ofertas', ctaTo: '/categoria/electrohogar', productId: 'p-034', discount: 17 },
-  { id: 's2', bg: 'linear-gradient(120deg,#0f6347,#1aa06f)', eyebrow: 'Renueva tus espacios', title: 'Pinturas con hasta 20% de descuento', ctaLabel: 'Ver pinturas', ctaTo: '/categoria/pinturas', productId: 'p-016', discount: 20 },
-  { id: 's3', bg: 'linear-gradient(120deg,#7a1d15,#e1251b)', eyebrow: 'Maestros y profesionales', title: 'Potencia para todos tus proyectos', ctaLabel: 'Ver herramientas', ctaTo: '/categoria/herramientas', productId: 'p-006', discount: 19 },
+/**
+ * Banners de campaña (imagen completa, texto incluido en la imagen). Mientras el
+ * CMS no publique banners de hero, la home de Personas muestra estos. Los
+ * enlaces son búsquedas del tema de cada banner (provisorios).
+ */
+const banner = (id: string, file: string, alt: string, to: string): Slide => ({
+  id, bg: '#111', eyebrow: '', title: alt, ctaLabel: 'Ver productos', ctaTo: to,
+  imageUrl: `/banners/${file}`, imageAlt: alt, fullImage: true,
+})
+
+const b2cBanners: Slide[] = [
+  banner('bn-camping', 'black-camping.jpg', 'Black Friday: ¿vamos de camping este verano?', '/buscar?q=camping'),
+  banner('bn-pisos', 'black-pisos.webp', 'Black Friday: pisos que transforman tu espacio', '/buscar?q=piso'),
+  banner('bn-jardin', 'black-jardin.jpg', 'Black Friday: manos a la obra en tu jardín', '/buscar?q=jardin'),
+  banner('bn-construccion', 'black-construccion.jpg', 'Black Friday: todo para tu construcción está en Mimbral', '/buscar?q=construccion'),
+  banner('bn-piscina-pintura', 'black-piscina-pintura.jpg', 'Black Friday: dale vida nueva a tu piscina', '/buscar?q=pintura%20piscina'),
+  banner('bn-navidad', 'black-navidad.jpg', 'Black Friday: todo para una Navidad inolvidable, hasta 60% de descuento', '/buscar?q=navidad'),
+  banner('bn-terraza', 'black-terraza.jpg', 'Black Friday: descuentos imperdibles en terraza', '/buscar?q=terraza'),
+  banner('bn-piscinas', 'black-piscinas.jpg', 'Black Friday: disfruta tu nueva piscina', '/buscar?q=piscina'),
 ]
 
 const b2bSlides: Slide[] = [
-  { id: 'b1', bg: 'linear-gradient(120deg,#0f6347,#1aa06f)', eyebrow: 'Mimbral Empresas', title: 'Precios mayoristas para tu obra o negocio', ctaLabel: 'Ir al Portal Empresas', ctaTo: '/empresas' },
-  { id: 'b2', bg: 'linear-gradient(120deg,#102a63,#1f4aa8)', eyebrow: 'Compra ahora, paga después', title: 'Línea de crédito para tu empresa', ctaLabel: 'Solicitar crédito', ctaTo: '/empresas/credito' },
-]
-
-const trust: { icon: IconName; title: string; text: string }[] = [
-  { icon: 'truck', title: 'Despacho a todo Chile', text: 'Seguimiento en línea' },
-  { icon: 'store', title: 'Retiro en tienda', text: 'Listo el mismo día' },
-  { icon: 'lock', title: 'Pago seguro', text: 'Webpay y transferencia' },
-  { icon: 'return', title: '30 días', text: 'Cambios y devoluciones' },
+  { id: 'b1', bg: 'linear-gradient(120deg,#244c27,#45914b)', eyebrow: 'Mimbral Empresas', title: 'Precios mayoristas para tu obra o negocio', ctaLabel: 'Ir al Portal Empresas', ctaTo: '/empresas' },
+  { id: 'b2', bg: 'linear-gradient(120deg,#16253f,#284270)', eyebrow: 'Compra ahora, paga después', title: 'Línea de crédito para tu empresa', ctaLabel: 'Solicitar crédito', ctaTo: '/empresas/credito' },
 ]
 
 const perks: { icon: IconName; title: string; text: string }[] = [
@@ -35,14 +44,14 @@ const perks: { icon: IconName; title: string; text: string }[] = [
 ]
 
 const brands: { name: string; category: string; color: string }[] = [
-  { name: 'Bauker', category: 'Herramientas', color: '#e1251b' },
-  { name: 'Toolmax', category: 'Herramientas', color: '#173a8a' },
-  { name: 'Colormax', category: 'Pinturas', color: '#d98a00' },
-  { name: 'Lumen', category: 'Iluminación', color: '#1f6fb2' },
-  { name: 'Andescem', category: 'Construcción', color: '#0f6347' },
-  { name: 'Hidroflex', category: 'Gasfitería', color: '#0f8a9c' },
-  { name: 'AgroVida', category: 'Jardín', color: '#2e7d32' },
-  { name: 'Maderba', category: 'Maderas', color: '#7a4a1d' },
+  { name: 'Bauker', category: 'Herramientas', color: '#b82222' },
+  { name: 'Toolmax', category: 'Herramientas', color: '#213663' },
+  { name: 'Colormax', category: 'Pinturas', color: '#e0a229' },
+  { name: 'Lumen', category: 'Iluminación', color: '#4874a6' },
+  { name: 'Andescem', category: 'Construcción', color: '#244c27' },
+  { name: 'Hidroflex', category: 'Gasfitería', color: '#5f92de' },
+  { name: 'AgroVida', category: 'Jardín', color: '#397c40' },
+  { name: 'Maderba', category: 'Maderas', color: '#c04f00' },
 ]
 
 const quickTasks: Record<'b2c' | 'b2b', { title: string; text: string; to: string; icon: IconName }[]> = {
@@ -58,17 +67,20 @@ const quickTasks: Record<'b2c' | 'b2b', { title: string; text: string; to: strin
   ],
 }
 
-const projects: { label: string; to: string; icon: IconName }[] = [
-  { label: 'Quiero pintar', to: '/categoria/pinturas', icon: 'pinturas' },
-  { label: 'Renovar mi baño', to: '/categoria/bano', icon: 'bano' },
-  { label: 'Equipar mi taller', to: '/categoria/herramientas', icon: 'herramientas' },
-  { label: 'Materiales de construcción', to: '/categoria/construccion', icon: 'construccion' },
-  { label: 'Preparar el jardín', to: '/categoria/jardin', icon: 'jardin' },
-  { label: 'Climatizar mi hogar', to: '/categoria/electrohogar', icon: 'electrohogar' },
+/** Proyectos de la portada: el enlace sale de la categoría principal de su ícono. */
+const projects: { label: string; icon: IconName }[] = [
+  { label: 'Quiero pintar', icon: 'pinturas' },
+  { label: 'Renovar mi baño', icon: 'bano' },
+  { label: 'Equipar mi taller', icon: 'herramientas' },
+  { label: 'Materiales de construcción', icon: 'construccion' },
+  { label: 'Preparar el jardín', icon: 'jardin' },
+  { label: 'Climatizar mi hogar', icon: 'electrohogar' },
 ]
 
 export default function HomePage({ initialHome }: { initialHome?: import('@/api/types').BffHome | null } = {}) {
   const { mode, customer } = useApp()
+  // Categorías del catálogo (sólo activas, vía BFF); lista local si no hay BFF.
+  const { roots: categoryRoots } = useCategoryTree()
   // Home completa desde el BFF (contenido CMS + productos) cuando está
   // configurado; maqueta local si no. Una sola llamada a GET /home.
   const { home, products: catalog, live } = useBffHome(initialHome)
@@ -92,9 +104,9 @@ export default function HomePage({ initialHome }: { initialHome?: import('@/api/
         <section className="catgrid">
           <div className="row__head"><h2 className="section-title">Comprar por categoría</h2></div>
           <div className="catgrid__items">
-            {categories.map((c) => (
-              <Link key={c.id} to={`/categoria/${c.slug}`} className="catgrid__item">
-                <span className="catgrid__icon"><CategoryIcon id={c.id} /></span>
+            {categoryRoots.map((c) => (
+              <Link key={c.id} to={c.href} className="catgrid__item">
+                <span className="catgrid__icon"><Icon name={c.icon} /></span>
                 <span>{c.name}</span>
               </Link>
             ))}
@@ -117,19 +129,7 @@ export default function HomePage({ initialHome }: { initialHome?: import('@/api/
   return (
     <div className="home">
       {/* Hero: contenido publicado en el CMS si existe; maqueta local si no. */}
-      <HeroCarousel slides={heroSlides.length ? heroSlides : mode === 'b2b' ? b2bSlides : b2cSlides} />
-
-      <section className="trustbar">
-        {trust.map((t) => (
-          <div className="trustbar__item" key={t.title}>
-            <span className="trustbar__icon"><Icon name={t.icon} /></span>
-            <div>
-              <strong>{t.title}</strong>
-              <span>{t.text}</span>
-            </div>
-          </div>
-        ))}
-      </section>
+      <HeroCarousel slides={heroSlides.length ? heroSlides : mode === 'b2b' ? b2bSlides : b2cBanners} />
 
       <section className="quickstart" aria-labelledby="quickstart-title">
         <div className="row__head">
@@ -157,9 +157,9 @@ export default function HomePage({ initialHome }: { initialHome?: import('@/api/
           <h2 className="section-title">Explora por categoría</h2>
         </div>
         <div className="catgrid__items">
-          {categories.map((c) => (
-            <Link key={c.id} to={`/categoria/${c.slug}`} className="catgrid__item">
-              <span className="catgrid__icon"><CategoryIcon id={c.id} /></span>
+          {categoryRoots.map((c) => (
+            <Link key={c.id} to={c.href} className="catgrid__item">
+              <span className="catgrid__icon"><Icon name={c.icon} /></span>
               <span>{c.name}</span>
             </Link>
           ))}
@@ -170,7 +170,7 @@ export default function HomePage({ initialHome }: { initialHome?: import('@/api/
         <div className="row__head"><h2 className="section-title">Compra por proyecto</h2></div>
         <div className="projects__grid">
           {projects.map((p) => (
-            <Link key={p.label} to={p.to} className="projcard">
+            <Link key={p.label} to={rootHrefByIcon(categoryRoots, p.icon)} className="projcard">
               <span className="projcard__icon"><Icon name={p.icon} /></span>
               <span className="projcard__label">{p.label}</span>
               <Icon name="chevron" className="projcard__chev" />
@@ -181,7 +181,7 @@ export default function HomePage({ initialHome }: { initialHome?: import('@/api/
 
       {mode === 'b2c' && (
         <section className="banners">
-          <Link to="/categoria/herramientas" className="banner banner--tools">
+          <Link to={rootHrefByIcon(categoryRoots, 'herramientas')} className="banner banner--tools">
             <div>
               <span className="banner__kick">Maestros y DIY</span>
               <h3>Herramientas eléctricas</h3>

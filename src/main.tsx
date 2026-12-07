@@ -5,6 +5,7 @@ import App from './App'
 import { AppProvider } from './context/AppContext'
 import { CartProvider } from './context/CartContext'
 import { WishlistProvider } from './context/WishlistContext'
+import { CategoryTreeProvider } from './context/CategoryTreeContext'
 import './index.css'
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
@@ -13,7 +14,9 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
       <AppProvider>
         <WishlistProvider>
           <CartProvider>
-            <App />
+            <CategoryTreeProvider>
+              <App />
+            </CategoryTreeProvider>
           </CartProvider>
         </WishlistProvider>
       </AppProvider>

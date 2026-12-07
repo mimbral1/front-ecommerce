@@ -89,7 +89,7 @@ function internalPath(url: string | null | undefined, fallback: string): string 
   return url && url.startsWith('/') ? url : fallback
 }
 
-const HERO_FALLBACK_BG = 'linear-gradient(120deg,#102a63,#1f4aa8)'
+const HERO_FALLBACK_BG = 'linear-gradient(120deg,#16253f,#284270)'
 
 /** Banner del CMS → slide del carrusel de la home. */
 function bannerToSlide(b: BffBanner): Slide {

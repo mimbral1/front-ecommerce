@@ -1,28 +1,29 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, useLocation, useNavigate } from '@/nav'
-import { categories } from '@/data/products'
-import { useBffNavigation } from '@/hooks/useBffNavigation'
+import { useCategoryTree } from '@/context/CategoryTreeContext'
 import { useApp } from '@/context/AppContext'
 import { useCart } from '@/context/CartContext'
 import { useWishlist } from '@/context/WishlistContext'
 import SearchBar from './SearchBar'
 import DeliveryPicker from './DeliveryPicker'
 import PriceViewToggle from './PriceViewToggle'
-import Icon, { CategoryIcon, type IconName } from './Icon'
+import Icon, { type IconName } from './Icon'
+
+/** Enlaces por grupo en el mega-menú antes del «Ver todo». */
+const MEGA_LINKS_PER_GROUP = 8
 
 export default function Header() {
   const { mode, customer, logout } = useApp()
   const { count } = useCart()
-  // Subcategorías del mega-menú: del CMS (vía BFF) cuando hay contenido
-  // publicado; árbol local de la maqueta si no.
-  const { tree: categoryTree } = useBffNavigation()
+  // Categorías del catálogo (sólo activas, vía BFF); lista local si no hay BFF.
+  const { roots } = useCategoryTree()
   const wishlist = useWishlist()
   const { pathname } = useLocation()
   const navigate = useNavigate()
   const isProduct = /^\/producto\//.test(pathname)
   const [menuOpen, setMenuOpen] = useState(false)
   const [mega, setMega] = useState(false)
-  const [megaCat, setMegaCat] = useState(categories[0].id)
+  const [megaCat, setMegaCat] = useState('')
   // Drill-down mobile: categoría seleccionada y subcategoría seleccionada
   const [mobCat, setMobCat] = useState<string | null>(null)
   const [mobSub, setMobSub] = useState<number | null>(null)
@@ -31,15 +32,25 @@ export default function Header() {
   const closeMega = () => setMega(false)
   const goBack = () => { if (window.history.length > 1) navigate(-1); else navigate('/') }
 
-  // Cierra el mega-menú con Escape (accesibilidad de teclado).
+  // El mega-menú se abre y cierra con clic en «Categorías» (no al pasar el
+  // mouse). También se cierra con Escape, con un clic fuera de él (incluido el
+  // velo oscuro sobre la página) y al elegir un enlace.
+  const megaRef = useRef<HTMLDivElement>(null)
   useEffect(() => {
     if (!mega) return
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setMega(false) }
+    const onDown = (e: PointerEvent) => {
+      if (megaRef.current && !megaRef.current.contains(e.target as Node)) setMega(false)
+    }
     document.addEventListener('keydown', onKey)
-    return () => document.removeEventListener('keydown', onKey)
+    document.addEventListener('pointerdown', onDown)
+    return () => {
+      document.removeEventListener('keydown', onKey)
+      document.removeEventListener('pointerdown', onDown)
+    }
   }, [mega])
 
-  const activeCat = categories.find((c) => c.id === megaCat) ?? categories[0]
+  const activeCat = roots.find((c) => c.id === megaCat) ?? roots[0]
   const assistanceItems: { icon: IconName; text: string; to: string }[] = mode === 'b2b'
     ? [
       { icon: 'doc', text: 'Cotización formal', to: '/cotizacion' },
@@ -51,8 +62,8 @@ export default function Header() {
       { icon: 'return', text: 'Cambios fáciles', to: '/ayuda' },
       { icon: 'heart', text: 'Favoritos y recompra', to: customer ? '/favoritos' : '/ingresar' },
     ]
-  const mobCategory = categories.find((c) => c.id === mobCat)
-  const mobSubcats = mobCat ? categoryTree[mobCat] ?? [] : []
+  const mobCategory = roots.find((c) => c.id === mobCat)
+  const mobSubcats = mobCategory?.children ?? []
 
   return (
     <header className={`header ${isProduct ? 'header--product' : ''}`}>
@@ -63,7 +74,7 @@ export default function Header() {
           </button>
           <Link to="/" className="pheader__logo" aria-label="Mimbral inicio">
             <span className="pheader__mark" aria-hidden>
-              <svg viewBox="0 0 44 40" width="100%" height="100%"><path d="M7 31 16 9h6L13 31z" fill="#fff" /><path d="M19 31 28 9h6l-9 22z" fill="#fff" /><path d="M31 31 37 16v15z" fill="#e1251b" /></svg>
+              <svg viewBox="0 0 44 40" width="100%" height="100%"><path d="M7 31 16 9h6L13 31z" fill="#fff" /><path d="M19 31 28 9h6l-9 22z" fill="#fff" /><path d="M31 31 37 16v15z" fill="#b82222" /></svg>
             </span>
             <span className="pheader__name">Mimbral</span>
           </Link>
@@ -95,18 +106,62 @@ export default function Header() {
         </button>
 
         <Link to="/" className="brand" aria-label="Mimbral inicio">
-          <span className="brand__mark" aria-hidden>
-            <svg viewBox="0 0 44 40" width="100%" height="100%">
-              <path d="M7 31 16 9h6L13 31z" fill="#fff" />
-              <path d="M19 31 28 9h6l-9 22z" fill="#fff" />
-              <path d="M31 31 37 16v15z" fill="#e1251b" />
-            </svg>
-          </span>
-          <span className="brand__text">
-            Mimbral
-            <small className="brand__mts">MTS</small>
-          </span>
+          <img src="/brand/logo-mimbral.svg" alt="Mimbral MTS" className="brand__logo" width={300} height={72} />
         </Link>
+
+        {/* Categorías junto al logo (antes en la barra azul): se abre y cierra con clic. */}
+        <div className="hcat" ref={megaRef}>
+          <button className="hcat__btn" aria-expanded={mega} aria-haspopup="true" onClick={() => setMega((v) => !v)}>
+            <Icon name="menu" /> <span>Categorías</span>
+          </button>
+          {mega && (
+            <div className="mega" role="menu" aria-label="Categorías">
+              <div className="mega__side">
+              <p className="mega__side-title">Categorías</p>
+              <ul className="mega__rail">
+                {roots.map((c) => (
+                  <li
+                    key={c.id}
+                    className={`mega__rail-item ${activeCat?.id === c.id ? 'is-active' : ''}`}
+                    onMouseEnter={() => setMegaCat(c.id)}
+                  >
+                    <Link to={c.href} onClick={closeMega}>
+                      <Icon name={c.icon} /> <span>{c.name}</span>
+                      <Icon name="chevron" className="mega__rail-chev" />
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+              </div>
+              {activeCat && (
+              <div className="mega__panel">
+                <Link to={activeCat.href} className="mega__panel-head" onClick={closeMega}>
+                  {activeCat.name} <span>Ver todo →</span>
+                </Link>
+                <div className="mega__cols">
+                  {activeCat.children.map((sub) => (
+                    <div className="mega__group" key={sub.id}>
+                      <Link to={sub.href} className="mega__group-title" onClick={closeMega}>
+                        {sub.name} <Icon name="chevron" className="mega__group-chev" />
+                      </Link>
+                      <ul>
+                        {sub.children.slice(0, MEGA_LINKS_PER_GROUP).map((ch) => (
+                          <li key={ch.id}>
+                            <Link to={ch.href} onClick={closeMega}>{ch.name}</Link>
+                          </li>
+                        ))}
+                        <li>
+                          <Link to={sub.href} className="mega__group-all" onClick={closeMega}>Ver todo</Link>
+                        </li>
+                      </ul>
+                    </div>
+                  ))}
+                </div>
+              </div>
+              )}
+            </div>
+          )}
+        </div>
 
         <SearchBar />
 
@@ -150,51 +205,9 @@ export default function Header() {
 
       <nav className="catnav" aria-label="Categorías">
         <ul>
-          <li className="catnav__mega-trigger" onMouseEnter={() => setMega(true)} onMouseLeave={closeMega}>
-            <button className="catnav__all" aria-expanded={mega}>
-              <Icon name="menu" /> Categorías
-            </button>
-            {mega && (
-              <div className="mega">
-                <ul className="mega__rail">
-                  {categories.map((c) => (
-                    <li
-                      key={c.id}
-                      className={`mega__rail-item ${megaCat === c.id ? 'is-active' : ''}`}
-                      onMouseEnter={() => setMegaCat(c.id)}
-                    >
-                      <Link to={`/categoria/${c.slug}`} onClick={closeMega}>
-                        <CategoryIcon id={c.id} /> <span>{c.name}</span>
-                        <Icon name="chevron" className="mega__rail-chev" />
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-                <div className="mega__panel">
-                  <Link to={`/categoria/${activeCat.slug}`} className="mega__panel-head" onClick={closeMega}>
-                    {activeCat.name} <span>Ver todo →</span>
-                  </Link>
-                  <div className="mega__cols">
-                    {(categoryTree[activeCat.id] ?? []).map((sub) => (
-                      <div className="mega__group" key={sub.name}>
-                        <Link to={`/categoria/${activeCat.slug}`} className="mega__group-title" onClick={closeMega}>{sub.name}</Link>
-                        <ul>
-                          {sub.children.map((ch) => (
-                            <li key={ch}>
-                              <Link to={`/buscar?q=${encodeURIComponent(ch)}`} onClick={closeMega}>{ch}</Link>
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            )}
-          </li>
           <li><NavLink to="/" end onClick={closeMenu}>Inicio</NavLink></li>
-          {categories.slice(0, 5).map((c) => (
-            <li key={c.id}><NavLink to={`/categoria/${c.slug}`} onClick={closeMenu}>{c.name}</NavLink></li>
+          {roots.slice(0, 5).map((c) => (
+            <li key={c.id}><NavLink to={c.href} onClick={closeMenu}>{c.name}</NavLink></li>
           ))}
           <li><NavLink to="/ofertas" className="catnav__hot" onClick={closeMenu}>Ofertas</NavLink></li>
           <li><NavLink to="/inspiracion" onClick={closeMenu}>Inspiración</NavLink></li>
@@ -213,9 +226,9 @@ export default function Header() {
                   <button className="drawer__close" onClick={closeMenu} aria-label="Cerrar"><Icon name="close" /></button>
                 </div>
                 <div className="mobnav__list">
-                  {categories.map((c) => (
+                  {roots.map((c) => (
                     <button key={c.id} className="mobnav__item" onClick={() => { setMobCat(c.id); setMobSub(null) }}>
-                      <span className="mobnav__icon"><CategoryIcon id={c.id} /></span>
+                      <span className="mobnav__icon"><Icon name={c.icon} /></span>
                       <span>{c.name}</span>
                       <Icon name="chevron" className="mobnav__chev" />
                     </button>
@@ -238,7 +251,7 @@ export default function Header() {
                   <button className="drawer__close" onClick={closeMenu} aria-label="Cerrar"><Icon name="close" /></button>
                 </div>
                 <div className="mobnav__list">
-                  <Link to={`/categoria/${mobCategory.slug}`} className="mobnav__item mobnav__item--all" onClick={closeMenu}>
+                  <Link to={mobCategory.href} className="mobnav__item mobnav__item--all" onClick={closeMenu}>
                     Ver todo en {mobCategory.name}
                   </Link>
                   {mobSubcats.map((sub, i) => (
@@ -260,12 +273,12 @@ export default function Header() {
                   <button className="drawer__close" onClick={closeMenu} aria-label="Cerrar"><Icon name="close" /></button>
                 </div>
                 <div className="mobnav__list">
-                  <Link to={`/categoria/${mobCategory.slug}`} className="mobnav__item mobnav__item--all" onClick={closeMenu}>
+                  <Link to={mobSubcats[mobSub].href} className="mobnav__item mobnav__item--all" onClick={closeMenu}>
                     Ver todo en {mobSubcats[mobSub].name}
                   </Link>
                   {mobSubcats[mobSub].children.map((ch) => (
-                    <Link key={ch} to={`/buscar?q=${encodeURIComponent(ch)}`} className="mobnav__item mobnav__item--leaf" onClick={closeMenu}>
-                      {ch}
+                    <Link key={ch.id} to={ch.href} className="mobnav__item mobnav__item--leaf" onClick={closeMenu}>
+                      {ch.name}
                     </Link>
                   ))}
                 </div>
