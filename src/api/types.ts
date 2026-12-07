@@ -45,7 +45,7 @@ export interface BffProductCard {
   price: BffPrice | null
   available: boolean
   availability: BffAvailability
-  promotions: { badges: string[]; labels: string[] }
+  promotions: { badges: string[]; labels: string[]; endsAt?: string | null }
 }
 
 export interface BffProductDetail {
@@ -62,7 +62,7 @@ export interface BffProductDetail {
   price: BffPrice | null
   available: boolean
   availability: BffAvailability
-  promotions: { badges: string[]; labels: string[] }
+  promotions: { badges: string[]; labels: string[]; endsAt?: string | null }
   seo?: BffSeo | null
 }
 

@@ -3054,3 +3054,14 @@ body { overflow-x: clip; }
   .catnav > ul::-webkit-scrollbar { display: none; }
   .catnav > ul > li { flex-shrink: 0; }
 }
+
+/* Promoción vigente del canal web (nombre) en tarjeta y ficha, y precio no disponible. */
+.card__promo, .pdp__promo {
+  display: inline-flex; align-items: center; gap: 6px; align-self: flex-start;
+  margin: 2px 0 4px; padding: 3px 9px; border-radius: 999px;
+  background: #fdecea; color: var(--brand-red-dark); font-size: 0.74rem; font-weight: 700; line-height: 1.25;
+}
+.card__promo { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.card__promo .ic, .pdp__promo .ic { flex-shrink: 0; font-size: 0.95em; }
+.pdp__promo { font-size: 0.85rem; margin-bottom: 8px; }
+.price--na .price__na { color: var(--muted); font-weight: 600; font-size: 0.95rem; }

@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useParams } from '@/nav'
 import { getCategory } from '@/data/products'
 import { useApp } from '@/context/AppContext'
@@ -42,17 +42,13 @@ export default function ProductPage({ initialProduct }: { initialProduct?: impor
   const [view, setView] = useState(0)
   const [sheet, setSheet] = useState<DeliveryTab | null>(null)
   const [variantSel, setVariantSel] = useState<Record<string, string>>({})
-  const [now, setNow] = useState(() => Date.now())
+  // Reloj sólo en el navegador: con Date.now() en el primer render el servidor
+  // y el cliente pintaban segundos distintos ("Text content did not match").
+  const [now, setNow] = useState<number | null>(null)
   const recentlyViewed = useRecentlyViewed(id)
 
-  // Campaña de tiempo limitado: termina al cierre del segundo día.
-  const campaignEnd = useMemo(() => {
-    const d = new Date()
-    d.setHours(23, 59, 59, 0)
-    d.setDate(d.getDate() + 2)
-    return d.getTime()
-  }, [])
   useEffect(() => {
+    setNow(Date.now())
     const t = setInterval(() => setNow(Date.now()), 1000)
     return () => clearInterval(t)
   }, [])
@@ -85,8 +81,11 @@ export default function ProductPage({ initialProduct }: { initialProduct?: impor
   const earlyPayDiscount = subtotalNet * 0.03 // pago en ≤15 días
 
   // Cuenta regresiva de la campaña (oferta a público o precio por volumen B2B).
-  const showCampaign = Boolean(product.retailOffer) || (mode === 'b2b' && !!product.volumeTiers?.length)
-  const remainingSec = Math.max(0, Math.floor((campaignEnd - now) / 1000))
+  // Aviso de tiempo limitado SÓLO con una promoción real que tenga término:
+  // la cuenta va a esa fecha (antes era inventada: siempre "2 días").
+  const campaignEnd = product.promoEndsAt ? Date.parse(product.promoEndsAt) : NaN
+  const showCampaign = Number.isFinite(campaignEnd)
+  const remainingSec = showCampaign && now !== null ? Math.max(0, Math.floor((campaignEnd - now) / 1000)) : 0
   const cd = {
     d: Math.floor(remainingSec / 86_400),
     h: Math.floor((remainingSec % 86_400) / 3_600),
@@ -177,6 +176,9 @@ export default function ProductPage({ initialProduct }: { initialProduct?: impor
 
           <div className="pdp__priceblock">
             <div className="pdp__price-col">
+              {product.promoLabels?.map((label) => (
+                <span key={label} className="pdp__promo"><Icon name="percent" /> {label}</span>
+              ))}
               <PriceTag product={product} qty={qty} />
               <span className="pdp__unit">Por {product.unit}</span>
             </div>
@@ -270,7 +272,7 @@ export default function ProductPage({ initialProduct }: { initialProduct?: impor
                 <input type="number" inputMode="numeric" min={1} max={maxQty} value={qty} onChange={(e) => setQty(clampQty(Number(e.target.value) || 1))} aria-label="Cantidad" />
                 <button onClick={() => setQty((q) => clampQty(q + 1))} disabled={qty >= maxQty} aria-label="Sumar">+</button>
               </div>
-              <button className="btn btn--primary btn--lg pdp__add" onClick={onAdd}>
+              <button className="btn btn--primary btn--lg pdp__add" onClick={onAdd} disabled={product.priceUnavailable}>
                 {added ? <><Icon name="check" /> Agregado</> : mode === 'b2b' ? 'Agregar a la orden' : 'Agregar al carro'}
               </button>
             </div>
@@ -400,7 +402,7 @@ export default function ProductPage({ initialProduct }: { initialProduct?: impor
             <span>{qty}</span>
             <button onClick={() => setQty((q) => clampQty(q + 1))} disabled={qty >= maxQty} aria-label="Sumar">+</button>
           </div>
-          <button className="btn btn--primary buybar__btn" onClick={onAdd}>{added ? <><Icon name="check" /> Listo</> : mode === 'b2b' ? 'Agregar' : 'Agregar al carro'}</button>
+          <button className="btn btn--primary buybar__btn" onClick={onAdd} disabled={product.priceUnavailable}>{added ? <><Icon name="check" /> Listo</> : mode === 'b2b' ? 'Agregar' : 'Agregar al carro'}</button>
         </div>
       </div>
 
