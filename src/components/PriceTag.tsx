@@ -17,6 +17,15 @@ export default function PriceTag({ product, qty = 1, compact }: Props) {
   const { mode, customer, priceView } = useApp()
   const price = priceFor(product, qty, mode, customer)
 
+  // Sin precio del BFF no se muestra $0: se dice que no hay precio.
+  if (product.priceUnavailable) {
+    return (
+      <div className={`price price--na ${compact ? 'price--compact' : ''}`}>
+        <span className="price__na">Precio no disponible</span>
+      </div>
+    )
+  }
+
   if (mode === 'b2b') {
     const net = formatCLP(price.unitNet)
     const gross = formatCLP(price.unitGross)

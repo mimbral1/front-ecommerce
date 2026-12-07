@@ -56,6 +56,12 @@ export interface Product {
   description: string
   specs: Record<string, string>
   tags?: string[]
+  /** Promociones vigentes del canal web que anuncia el producto (nombre). */
+  promoLabels?: string[]
+  /** Término (ISO) de la promoción vigente que vence primero. */
+  promoEndsAt?: string
+  /** true si el BFF no entregó precio: no se muestra $0 ni se puede agregar. */
+  priceUnavailable?: boolean
   freeShipping?: boolean
   /** Disponible sólo en compra online. */
   onlineOnly?: boolean

@@ -37,6 +37,9 @@ export function cardToProduct(card: BffProductCard, categoryId = ''): Product {
     description: '',
     specs: {},
     tags: card.promotions.badges.length ? card.promotions.badges : undefined,
+    promoLabels: card.promotions.labels?.length ? card.promotions.labels : undefined,
+    promoEndsAt: card.promotions.endsAt ?? undefined,
+    priceUnavailable: !card.price,
   }
 }
 
@@ -63,5 +66,8 @@ export function detailToProduct(d: BffProductDetail, categoryId = ''): Product {
     description: d.description ?? '',
     specs,
     tags: d.promotions.badges.length ? d.promotions.badges : undefined,
+    promoLabels: d.promotions.labels?.length ? d.promotions.labels : undefined,
+    promoEndsAt: d.promotions.endsAt ?? undefined,
+    priceUnavailable: !d.price,
   }
 }

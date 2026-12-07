@@ -53,6 +53,11 @@ export default function ProductCard({ product }: { product: Product }) {
         </Link>
         {keySpec(product) && <span className="card__attr">{keySpec(product)}</span>}
         <Rating value={product.rating} reviews={product.reviews} />
+        {product.promoLabels?.length ? (
+          <span className="card__promo" title={product.promoLabels.join(' · ')}>
+            <Icon name="percent" /> {product.promoLabels[0]}
+          </span>
+        ) : null}
         <PriceTag product={product} qty={1} compact />
         <span className="card__unit">Precio por {product.unit}</span>
 
@@ -73,8 +78,8 @@ export default function ProductCard({ product }: { product: Product }) {
               Elegir opciones
             </button>
           ) : inCart === 0 ? (
-            <button className="btn btn--primary card__add" onClick={() => add(product.id, 1)}>
-              {mode === 'b2b' ? 'Agregar a la orden' : 'Agregar'}
+            <button className="btn btn--primary card__add" onClick={() => add(product.id, 1)} disabled={product.priceUnavailable}>
+              {product.priceUnavailable ? 'No disponible' : mode === 'b2b' ? 'Agregar a la orden' : 'Agregar'}
             </button>
           ) : (
             <div className="card__incart" role="group" aria-label="Cantidad en el carro">
