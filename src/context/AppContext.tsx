@@ -1,4 +1,5 @@
-import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { createContext, useContext, useMemo, type ReactNode } from 'react'
+import { useStoredState } from '@/lib/useStoredState'
 import type { Customer, PriceView, SalesMode } from '@/types'
 import { DEFAULT_COMUNA } from '@/data/comunas'
 
@@ -22,32 +23,11 @@ const CUSTOMER_KEY = 'mimbral.customer'
 const COMUNA_KEY = 'mimbral.comuna'
 const PRICEVIEW_KEY = 'mimbral.priceview'
 
-function readStored<T>(key: string): T | null {
-  try {
-    const raw = localStorage.getItem(key)
-    return raw ? (JSON.parse(raw) as T) : null
-  } catch {
-    return null
-  }
-}
-
 export function AppProvider({ children }: { children: ReactNode }) {
-  const [customer, setCustomer] = useState<Customer | null>(() => readStored<Customer>(CUSTOMER_KEY))
-  const [comuna, setComunaState] = useState<string>(() => readStored<string>(COMUNA_KEY) ?? DEFAULT_COMUNA)
-  const [priceView, setPriceViewState] = useState<PriceView>(() => readStored<PriceView>(PRICEVIEW_KEY) ?? 'neto')
-
-  useEffect(() => {
-    if (customer) localStorage.setItem(CUSTOMER_KEY, JSON.stringify(customer))
-    else localStorage.removeItem(CUSTOMER_KEY)
-  }, [customer])
-
-  useEffect(() => {
-    localStorage.setItem(COMUNA_KEY, JSON.stringify(comuna))
-  }, [comuna])
-
-  useEffect(() => {
-    localStorage.setItem(PRICEVIEW_KEY, JSON.stringify(priceView))
-  }, [priceView])
+  // Seguro para SSR: lo guardado se carga después de hidratar (ver useStoredState).
+  const [customer, setCustomer] = useStoredState<Customer | null>(CUSTOMER_KEY, null, { remove: (c) => !c })
+  const [comuna, setComunaState] = useStoredState<string>(COMUNA_KEY, DEFAULT_COMUNA)
+  const [priceView, setPriceViewState] = useStoredState<PriceView>(PRICEVIEW_KEY, 'neto')
 
   // El modo lo determina la cuenta: empresa => b2b; en cualquier otro caso b2c.
   const mode: SalesMode = customer?.type === 'b2b' ? 'b2b' : 'b2c'

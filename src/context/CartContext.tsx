@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { useStoredState } from '@/lib/useStoredState'
 import type { CartLine } from '@/types'
 import { fetchCart, mirrorAdd, mirrorClear, mirrorRemove, mirrorSetQty } from '@/api/cart.api'
 import { isBffEnabled } from '@/api/web-bff.client'
@@ -25,18 +26,8 @@ const CartContext = createContext<CartState | undefined>(undefined)
 const CART_KEY = 'mimbral.cart'
 
 export function CartProvider({ children }: { children: ReactNode }) {
-  const [lines, setLines] = useState<CartLine[]>(() => {
-    try {
-      const raw = localStorage.getItem(CART_KEY)
-      return raw ? (JSON.parse(raw) as CartLine[]) : []
-    } catch {
-      return []
-    }
-  })
-
-  useEffect(() => {
-    localStorage.setItem(CART_KEY, JSON.stringify(lines))
-  }, [lines])
+  // Seguro para SSR: lo guardado se carga después de hidratar (ver useStoredState).
+  const [lines, setLines] = useStoredState<CartLine[]>(CART_KEY, [])
 
   const [lastAdded, setLastAdded] = useState<CartState['lastAdded']>(null)
   const [bffCart, setBffCart] = useState<BffCart | null>(null)

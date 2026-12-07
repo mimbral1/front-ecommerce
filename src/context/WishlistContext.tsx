@@ -1,4 +1,5 @@
-import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { createContext, useContext, useMemo, type ReactNode } from 'react'
+import { useStoredState } from '@/lib/useStoredState'
 
 interface WishlistState {
   ids: string[]
@@ -11,18 +12,8 @@ const WishlistContext = createContext<WishlistState | undefined>(undefined)
 const KEY = 'mimbral.wishlist'
 
 export function WishlistProvider({ children }: { children: ReactNode }) {
-  const [ids, setIds] = useState<string[]>(() => {
-    try {
-      const raw = localStorage.getItem(KEY)
-      return raw ? (JSON.parse(raw) as string[]) : []
-    } catch {
-      return []
-    }
-  })
-
-  useEffect(() => {
-    localStorage.setItem(KEY, JSON.stringify(ids))
-  }, [ids])
+  // Seguro para SSR: lo guardado se carga después de hidratar (ver useStoredState).
+  const [ids, setIds] = useStoredState<string[]>(KEY, [])
 
   const toggle = (id: string) =>
     setIds((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]))
