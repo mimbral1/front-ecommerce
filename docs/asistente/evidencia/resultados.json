@@ -1,0 +1,306 @@
+{
+  "fuente": "STUB DEL BFF (no servicios reales)",
+  "fecha": "2026-12-08T17:29:01.192Z",
+  "results": [
+    {
+      "name": "Escritorio: al abrir, el foco va al campo de mensaje",
+      "pass": true
+    },
+    {
+      "name": "Indicador de procesamiento visible mientras espera",
+      "pass": true
+    },
+    {
+      "name": "Bloques options/warning/specialists renderizados",
+      "pass": true
+    },
+    {
+      "name": "Las calculadoras envían mensajes de vuelta",
+      "pass": true,
+      "detail": [
+        "Quiero pintar mi pieza",
+        "Muro interior",
+        "4 x 3,2 x 2,4 m",
+        "1 puertas y 2 ventanas",
+        "2 manos"
+      ]
+    },
+    {
+      "name": "Precio nulo se muestra como \"Precio no disponible\"",
+      "pass": true
+    },
+    {
+      "name": "Imagen real del producto (imageUrl) en la propuesta",
+      "pass": true
+    },
+    {
+      "name": "Enlace a la ficha con la ruta del front (/producto/:sku)",
+      "pass": true,
+      "detail": "#/producto/STUB-PINT-001"
+    },
+    {
+      "name": "Pestañas de alternativas navegables con flechas",
+      "pass": true
+    },
+    {
+      "name": "Cantidad editable en la propuesta",
+      "pass": true,
+      "detail": "4"
+    },
+    {
+      "name": "Fuentes sin enlaces (texto plano)",
+      "pass": true
+    },
+    {
+      "name": "Revalidación muestra cambio de precio antes de agregar",
+      "pass": true
+    },
+    {
+      "name": "Nada se agrega antes de confirmar",
+      "pass": true
+    },
+    {
+      "name": "CartContext actualizado tras confirmar (propuesta)",
+      "pass": true,
+      "detail": [
+        {
+          "productId": "STUB-PINT-001",
+          "qty": 4
+        },
+        {
+          "productId": "STUB-ROD-010",
+          "qty": 1
+        },
+        {
+          "productId": "STUB-CIN-020",
+          "qty": 2
+        }
+      ]
+    },
+    {
+      "name": "Revalidate llamado con la selección (incluye cantidad editada)",
+      "pass": true,
+      "detail": {
+        "proposalId": "prop_stub_pintura_1",
+        "items": [
+          {
+            "sku": "STUB-PINT-001",
+            "quantity": 4
+          },
+          {
+            "sku": "STUB-ROD-010",
+            "quantity": 1
+          },
+          {
+            "sku": "STUB-CIN-020",
+            "quantity": 2
+          }
+        ]
+      }
+    },
+    {
+      "name": "API real del carro llamada (POST /cart y /cart/:id/items)",
+      "pass": true,
+      "detail": [
+        "POST /cart {}",
+        "POST /cart/cart_486b5d56b69a/items {\"sku\":\"STUB-PINT-001\",\"quantity\":4}",
+        "POST /cart/cart_486b5d56b69a/items {\"sku\":\"STUB-ROD-010\",\"quantity\":1}",
+        "POST /cart/cart_486b5d56b69a/items {\"sku\":\"STUB-CIN-020\",\"quantity\":2}"
+      ]
+    },
+    {
+      "name": "Un solo carrito creado aunque se agreguen varias líneas a la vez",
+      "pass": true
+    },
+    {
+      "name": "Feedback de propuesta enviado",
+      "pass": true
+    },
+    {
+      "name": "Sellador sin cantidad / bandeja sin stock no se agregan",
+      "pass": true
+    },
+    {
+      "name": "Tarjetas de producto con imagen, precio y stock",
+      "pass": true
+    },
+    {
+      "name": "Precio de lista tachado solo si viene mayor",
+      "pass": true
+    },
+    {
+      "name": "Tarjeta sin precio: \"Precio no disponible\" y sin botón agregar",
+      "pass": true
+    },
+    {
+      "name": "Agregar desde tarjeta actualiza el carro",
+      "pass": true
+    },
+    {
+      "name": "cart_action revalida vía /chat/proposals/revalidate antes de agregar",
+      "pass": true
+    },
+    {
+      "name": "cart_action agrega al carro real tras confirmar",
+      "pass": true,
+      "detail": [
+        {
+          "productId": "STUB-PINT-001",
+          "qty": 7
+        },
+        {
+          "productId": "STUB-ROD-010",
+          "qty": 2
+        },
+        {
+          "productId": "STUB-CIN-020",
+          "qty": 4
+        },
+        {
+          "productId": "STUB-PINT-002",
+          "qty": 1
+        }
+      ]
+    },
+    {
+      "name": "Recarga: historial recuperado con GET /chat/messages",
+      "pass": true,
+      "detail": {
+        "before": 14,
+        "after": 14
+      }
+    },
+    {
+      "name": "order_status: entrega parcial (2 partes) y estados",
+      "pass": true
+    },
+    {
+      "name": "Seguimiento abre en pestaña nueva con rel=noopener noreferrer",
+      "pass": true
+    },
+    {
+      "name": "URL de seguimiento no-https (javascript:) no se convierte en enlace",
+      "pass": true
+    },
+    {
+      "name": "confirm_request envía confirmMessage",
+      "pass": true
+    },
+    {
+      "name": "case_status renderizado",
+      "pass": true
+    },
+    {
+      "name": "HTML/markdown del modelo se muestra como texto (sin inyección)",
+      "pass": true
+    },
+    {
+      "name": "Bloque desconocido y propuesta malformada se ignoran",
+      "pass": true
+    },
+    {
+      "name": "429: aviso de \"muy seguido\" y mensaje queda para reintentar",
+      "pass": true
+    },
+    {
+      "name": "Error de red: aviso con \"Reintentar\"",
+      "pass": true
+    },
+    {
+      "name": "Tras reintentar, el aviso de red desaparece",
+      "pass": true
+    },
+    {
+      "name": "401: se abre una sesión nueva y el mensaje se entrega",
+      "pass": true
+    },
+    {
+      "name": "human_handoff: aviso de ejecutivo + mensaje del ejecutivo",
+      "pass": true
+    },
+    {
+      "name": "Tab mantiene el foco dentro del panel (40 tabs)",
+      "pass": true
+    },
+    {
+      "name": "Escape cierra y el foco vuelve al botón flotante",
+      "pass": true
+    },
+    {
+      "name": "Página del carro muestra productos agregados desde el chat",
+      "pass": true
+    },
+    {
+      "name": "Timeout: aviso de demora tras 60 s sin respuesta",
+      "pass": true
+    },
+    {
+      "name": "Escritorio: sin errores ni warnings de consola propios del asistente",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "name": "Escritorio: solo errores de red de los escenarios provocados (429/red/401)",
+      "pass": true,
+      "detail": [
+        "error: Failed to load resource: the server responded with a status of 429 (Too Many Requests)",
+        "error: Failed to load resource: net::ERR_INTERNET_DISCONNECTED",
+        "error: Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+      ]
+    },
+    {
+      "name": "Móvil: bottom sheet a todo el ancho, anclado abajo",
+      "pass": true,
+      "detail": {
+        "x": 0,
+        "y": 40,
+        "width": 390,
+        "height": 624
+      }
+    },
+    {
+      "name": "Móvil: agregar desde tarjeta actualiza el carro (CartContext)",
+      "pass": true
+    },
+    {
+      "name": "Móvil: al cerrar vuelve el botón flotante",
+      "pass": true
+    },
+    {
+      "name": "Móvil: sin errores ni warnings de consola propios del asistente",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "name": "Cliente logueado: la sesión de chat se crea con su JWT (dueño c:<sub>)",
+      "pass": true,
+      "detail": "c:cust-42"
+    },
+    {
+      "name": "Tras cerrar sesión no se recupera el chat del cliente",
+      "pass": true
+    },
+    {
+      "name": "Invitado: nueva sesión con dueño de invitado (x-session-id)",
+      "pass": true,
+      "detail": "g:729252a9-6050-48b5-8114-f7dd01a659d6"
+    },
+    {
+      "name": "Logueado/invitado: sin errores ni warnings de consola propios del asistente",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "name": "Línea base (asistente apagado): los avisos \"React Router Future Flag\" ya existen sin el asistente",
+      "pass": true,
+      "detail": [
+        "warning: ⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.",
+        "warning: ⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath."
+      ]
+    },
+    {
+      "name": "Flag apagado: no se monta el asistente (queda el botón de ayuda original)",
+      "pass": true
+    }
+  ]
+}

@@ -104,4 +104,5 @@ Documentación de la integración:
 - **[`docs/PLAN-MIGRACION-NEXTJS.md`](docs/PLAN-MIGRACION-NEXTJS.md)** — 🗺️ plan por fases para migrar el storefront a Next.js (SSR) y cerrar el renderizado SEO: qué sobrevive, mapeo de rutas, riesgos (HashRouter) y criterios de aceptación.
 - **[`docs/INTEGRACION-BFF.md`](docs/INTEGRACION-BFF.md)** — guía de uso con diagramas.
 - **[`docs/CONTRATOS-BFF.md`](docs/CONTRATOS-BFF.md)** — contrato técnico: mapeo endpoint↔BFF, headers, gaps y decisiones de arquitectura.
+- **[`docs/asistente/INTEGRACION.md`](docs/asistente/INTEGRACION.md)** — asistente de compra (chat del asesor vía `/chat` del BFF): arquitectura, contrato, variables (`VITE_ADVISOR_CHAT_ENABLED`) y verificación.
 - Documentación completa del BFF: `Microservicios/web-bff-service/docs/`.

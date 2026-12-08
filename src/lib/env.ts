@@ -49,3 +49,29 @@ export const BFF_TIMEOUT_MS: number = Number(viteEnv?.VITE_BFF_TIMEOUT_MS ?? 800
 /** Locale y moneda por defecto que el front declara al BFF. */
 export const LOCALE = 'es-CL'
 export const CURRENCY = 'CLP'
+
+/**
+ * Asistente de compra (chat del asesor vía web-bff `/chat/*`).
+ *
+ * Doble llave, ambas necesarias:
+ *   1. BFF configurado (`VITE_BFF_URL` / `NEXT_PUBLIC_WEB_BFF_URL`): el chat
+ *      solo habla con el web-bff, nunca con chatbot/conversation-service.
+ *   2. Flag explícito: `VITE_ADVISOR_CHAT_ENABLED=true` (Vite) o
+ *      `NEXT_PUBLIC_ADVISOR_CHAT_ENABLED=true` (Next; acceso literal, ver nota
+ *      de arriba).
+ * Si falta cualquiera, el widget no se monta y el Layout muestra el botón de
+ * ayuda original. El BFF, además, tiene su propio interruptor
+ * (`WEB_CHAT_ENABLED`): apagado responde 404 y el widget se declara no
+ * disponible.
+ */
+function resolveAdvisorFlag(): string | undefined {
+  if (viteEnv?.VITE_ADVISOR_CHAT_ENABLED !== undefined) return viteEnv.VITE_ADVISOR_CHAT_ENABLED
+  if (typeof process !== 'undefined' && process.env) return process.env.NEXT_PUBLIC_ADVISOR_CHAT_ENABLED
+  return undefined
+}
+
+export const ADVISOR_CHAT_FLAG: boolean = resolveAdvisorFlag()?.trim() === 'true'
+
+export function isAdvisorChatEnabled(): boolean {
+  return isBffEnabled() && ADVISOR_CHAT_FLAG
+}

@@ -28,13 +28,22 @@ function indexItems(cart: BffCart): BffCart {
 }
 
 /** Crea (si hace falta) y devuelve el cartId activo. null si el BFF está off. */
+/** Creación en curso: varias altas simultáneas (p. ej. "agregar todo" del asistente) comparten un solo carrito. */
+let creating: Promise<string> | null = null
+
 export async function ensureCart(): Promise<string | null> {
   if (!isBffEnabled()) return null
   const existing = getCartId()
   if (existing) return existing
-  const cart = await webBffRequest<BffCart>('/cart', { method: 'POST' })
-  setCartId(cart.cartId)
-  return cart.cartId
+  creating ??= webBffRequest<BffCart>('/cart', { method: 'POST' })
+    .then((cart) => {
+      setCartId(cart.cartId)
+      return cart.cartId
+    })
+    .finally(() => {
+      creating = null
+    })
+  return creating
 }
 
 /** Carrito recalculado actual (o null si no hay BFF/cart). */

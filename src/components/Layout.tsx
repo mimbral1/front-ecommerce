@@ -7,6 +7,8 @@ import Toast from './Toast'
 import Icon from './Icon'
 import MobileBottomNav from './MobileBottomNav'
 import { useApp } from '@/context/AppContext'
+import { isAdvisorChatEnabled } from '@/lib/env'
+import AdvisorWidget from './advisor/AdvisorWidget'
 
 export default function Layout({ children }: { children?: ReactNode } = {}) {
   const { mode } = useApp()
@@ -24,8 +26,12 @@ export default function Layout({ children }: { children?: ReactNode } = {}) {
     window.scrollTo(0, 0)
   }, [pathname, hash])
 
-  // El chat no debe estorbar en grillas de producto
-  const hideChat = /^\/(categoria|categorias|buscar|ofertas|favoritos|producto)(\/|$)/.test(pathname)
+  // El botón de ayuda genérico no debe estorbar en grillas de producto. El
+  // asistente de compra sí va en todas las páginas del Layout: en la ficha y
+  // la búsqueda es donde más ayuda (usa el SKU/búsqueda como contexto).
+  // Apagado (sin BFF o sin VITE_ADVISOR_CHAT_ENABLED) todo queda como antes.
+  const advisorOn = isAdvisorChatEnabled()
+  const hideChat = !advisorOn && /^\/(categoria|categorias|buscar|ofertas|favoritos|producto)(\/|$)/.test(pathname)
 
   return (
     <div className={`app app--${mode}`}>
@@ -43,11 +49,14 @@ export default function Layout({ children }: { children?: ReactNode } = {}) {
       <PatioConstructorBanner />
       <Footer />
       <Toast />
-      {!hideChat && (
-        <a href="#chat" className="chatfab" aria-label="Chat de ayuda">
-          <Icon name="chat" />
-        </a>
-      )}
+      {!hideChat &&
+        (advisorOn ? (
+          <AdvisorWidget />
+        ) : (
+          <a href="#chat" className="chatfab" aria-label="Chat de ayuda">
+            <Icon name="chat" />
+          </a>
+        ))}
       <MobileBottomNav />
     </div>
   )
