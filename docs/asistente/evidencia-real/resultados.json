@@ -1,0 +1,197 @@
+{
+  "fecha": "2026-12-08T20:38:43.951Z",
+  "base": "http://localhost:5175",
+  "aprobados": 13,
+  "total": 13,
+  "results": [
+    {
+      "name": "Pregunta de producto: respuesta del asistente real (no vacía)",
+      "pass": true,
+      "detail": "Todavía no tengo información técnica validada sobre rodillo / brocha. Para no darte un dato equivocado, revisa la ficha o etiqueta del producto o te comunico con un especialista. Lo dejé registrado para completar la información.\n\nTe responde\nEspecialista en pintura\n\nUn ejecutivo de Mimbral continuará esta conversación\n\nTe responderá aquí mismo, en este chat. Puedes seguir navegando: guardamos la conversación mientras tengas abierta esta sesión."
+    },
+    {
+      "name": "El navegador sólo habla con el web-bff (nunca con chatbot/conversation)",
+      "pass": true,
+      "detail": [
+        "GET /api/web-bff/home",
+        "GET /api/web-bff/navigation",
+        "POST /api/web-bff/chat/sessions",
+        "POST /api/web-bff/chat/messages",
+        "GET /api/web-bff/chat/messages"
+      ]
+    },
+    {
+      "name": "Sin HTML de la IA en el DOM del mensaje (render de texto)",
+      "pass": true
+    },
+    {
+      "name": "Proyecto de pintura termina en una propuesta renderizada",
+      "pass": true,
+      "detail": [
+        {
+          "text": "el piso",
+          "ms": 1613,
+          "reply": "Anoté: qué hay que proteger piso. ¿Tienes un presupuesto máximo en mente? Si no, te muestro las alternativas.\n\nValor (CLP) · entre 0 y 50000000\nEnviar\nNo sé / omitir"
+        },
+        {
+          "text": "sin tope",
+          "ms": 3240,
+          "reply": "Sin tope de presupuesto: te muestro las alternativas.\nSuperficie a pintar: 30,5 m² (paredes), 2 manos.\nPropuesta propuesta:\n• 2 × PINTURA LATEX INTERIOR BLANCO MATE 1 GALON ($18.990 c/u)\n• 1 × RODILLO PINTURA CHIPORRO 23 CM ($5.990 c/u)\n• 1 × BROCHA PINTURA 2 PULGADAS ($2.490 c/u)\n• 1 × BANDEJA PINTURA PARA RODILLO 23 CM ($3.290 c/u)\n• 1 × PLASTICO PROTECTOR 4 X 5 M ($2.990 c/u)\nTotal: $52.740.\nPuedes pedirme una opción más barata, otra marca, cambiar el producto principal o quitar lo que ya tienes, y recalculo. Cuando quieras, dime \"agrega todo al carro\".\n\nRESUMEN DEL CÁLCULO\n\nSuperficie a pi"
+        }
+      ]
+    },
+    {
+      "name": "La propuesta muestra precios en CLP",
+      "pass": true,
+      "detail": "TU PROPUESTA\n\nPINTURA LATEX INTERIOR BLANCO MATE 1 GALON\nSKU PINT-LAT-GL · Pintura · Con stock\n¿Por qué?\n−\n2\n+\n$18.990\nc/UN\nQuitar\nRODILLO PINTURA CHIPORRO 23 CM\nSKU ROD-CHIP-23 · Rodillo · Con stock\n¿Por qué?\n−\n1\n+\n$5.990\nc/UN\nQuitar\nBROCHA PINTURA 2 PULGADAS\nSKU BROCHA-2 · Brocha · Con stock\n¿Por "
+    },
+    {
+      "name": "La propuesta incluye un rodillo (regresión H6)",
+      "pass": true,
+      "detail": [
+        "PINTURA LATEX INTERIOR BLANCO MATE 1 GALON",
+        "RODILLO PINTURA CHIPORRO 23 CM",
+        "BROCHA PINTURA 2 PULGADAS",
+        "BANDEJA PINTURA PARA RODILLO 23 CM",
+        "PLASTICO PROTECTOR 4 X 5 M"
+      ]
+    },
+    {
+      "name": "Ningún SKU se repite en la propuesta (regresión H6: la bandeja no ocupaba el lugar del rodillo)",
+      "pass": true,
+      "detail": [
+        "PINT-LAT-GL",
+        "ROD-CHIP-23",
+        "BROCHA-2",
+        "BAND-PINT-23",
+        "PLAST-PROT-20"
+      ]
+    },
+    {
+      "name": "Se usó el carro del BFF (sin crear uno por línea)",
+      "pass": true,
+      "detail": {
+        "cartIdBefore": null,
+        "cartId": "9dd13a87-0179-4378-84fc-40f766768736"
+      }
+    },
+    {
+      "name": "cart-service guardó TODAS las líneas de la propuesta en SQL Server (cart_asis.CartItem)",
+      "pass": true,
+      "detail": {
+        "propuesta": [
+          "PINT-LAT-GL",
+          "ROD-CHIP-23",
+          "BROCHA-2",
+          "BAND-PINT-23",
+          "PLAST-PROT-20"
+        ],
+        "carro": [
+          "BROCHA-2|1.0000|2490.0000",
+          "PINT-LAT-GL|2.0000|18990.0000",
+          "BAND-PINT-23|1.0000|3290.0000",
+          "PLAST-PROT-20|1.0000|2990.0000",
+          "ROD-CHIP-23|1.0000|5990.0000"
+        ]
+      }
+    },
+    {
+      "name": "Ninguna línea quedó con precio 0 (precios reales de pricing)",
+      "pass": true,
+      "detail": [
+        "BROCHA-2|1.0000|2490.0000",
+        "PINT-LAT-GL|2.0000|18990.0000",
+        "BAND-PINT-23|1.0000|3290.0000",
+        "PLAST-PROT-20|1.0000|2990.0000",
+        "ROD-CHIP-23|1.0000|5990.0000"
+      ]
+    },
+    {
+      "name": "Sin errores JavaScript no controlados (escritorio)",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "name": "Móvil: respuesta real en el bottom sheet",
+      "pass": true,
+      "detail": "¿Qué producto estás buscando? Dame el nombre y, si quieres, la tienda."
+    },
+    {
+      "name": "Sin errores JavaScript no controlados (móvil)",
+      "pass": true,
+      "detail": []
+    }
+  ],
+  "turns": [
+    {
+      "text": "¿Qué rodillo me sirve para pintar muros de volcanita?",
+      "ms": 1605,
+      "reply": "Todavía no tengo información técnica validada sobre rodillo / brocha. Para no darte un dato equivocado, revisa la ficha o etiqueta del producto o te comunico con un especialista. Lo dejé registrado para completar la información.\n\nTe responde\nEspecialista en pintura\n\nUn ejecutivo de Mimbral continuará esta conversación\n\nTe responderá aquí mismo, en este chat. Puedes seguir navegando: guardamos la conversación mientras tengas abierta esta sesión."
+    },
+    {
+      "text": "Quiero pintar mi dormitorio",
+      "ms": 3226,
+      "reply": "¡Te ayudo con tu proyecto: pintar una habitación! ¿Vas a pintar las paredes, el cielo o ambos?\n\nParedes y cielo\nSolo paredes\nSolo cielo"
+    },
+    {
+      "text": "Solo las paredes",
+      "ms": 1595,
+      "reply": "Anoté: qué se pinta solo paredes. ¿Cuánto mide la pieza? Indícame largo, ancho y alto en metros (por ejemplo: 4 x 3 x 2,4). Si ya sabes los m² a pintar, también me sirve.\n\nLargo (m)\nAncho (m)\nAlto (m)\nEnviar\n¿Ya sabes los m²?\nUsar m²"
+    },
+    {
+      "text": "Mide 4 x 3 y 2,4 de alto",
+      "ms": 1613,
+      "reply": "Anoté: largo 4 m, ancho 3 m, altura 2,4 m. ¿Cuántas puertas y ventanas tiene la pieza? (así descuento esa superficie)\n\npuertas\n−\n1\n+\nventanas\n−\n1\n+\nEnviar\nNo sé / omitir"
+    },
+    {
+      "text": "1 puerta y 1 ventana",
+      "ms": 1619,
+      "reply": "Anoté: puertas 1, ventanas 1. ¿De qué material son las superficies: volcanita/yeso, concreto/estuco o madera?\n\nYeso-cartón / volcanita\nConcreto / estuco / ladrillo\nMadera"
+    },
+    {
+      "text": "volcanita",
+      "ms": 1595,
+      "reply": "Anoté: tipo de superficie yeso-cartón / volcanita. ¿En qué estado están? (buen estado, con grietas u hoyos, descascaradas, con humedad u hongos, o nuevas sin pintar)\n\nCon humedad u hongos\nDescascarada\nCon grietas o agujeros\nNueva, sin pintar\nEn buen estado"
+    },
+    {
+      "text": "en buen estado",
+      "ms": 1594,
+      "reply": "Anoté: estado de la superficie en buen estado. ¿El color nuevo es parecido al actual, o pasas de oscuro a claro (o al revés)?\n\nDe oscuro a claro\nDe claro a oscuro\nSimilar al actual"
+    },
+    {
+      "text": "parecido al actual",
+      "ms": 1596,
+      "reply": "Anoté: cambio de color similar al actual. ¿Qué terminación prefieres: mate, satinada o brillante?\n\nMate\nSatinado\nBrillante\nMe da igual\nNo sé / omitir"
+    },
+    {
+      "text": "mate",
+      "ms": 1611,
+      "reply": "Anoté: terminación mate. ¿Cuántas personas van a pintar?\n\nValor · entre 1 y 10\nEnviar"
+    },
+    {
+      "text": "una persona",
+      "ms": 1611,
+      "reply": "Anoté: personas que pintan 1. ¿Ya tienes alguna herramienta? (rodillo, brocha, bandeja) — así no te recomiendo lo que ya tienes.\n\nNo tengo herramientas\nRodillo\nBrocha\nBandeja\nListo\nNo sé / omitir"
+    },
+    {
+      "text": "no tengo ninguna herramienta",
+      "ms": 1595,
+      "reply": "Anoté: herramientas que ya tiene no tengo herramientas. ¿Qué necesitas proteger? (piso, muebles, bordes/guardapolvos, marcos de puertas y ventanas)\n\nNada\nPiso\nMuebles\nBordes y guardapolvos\nMarcos de puertas y ventanas\nListo\nNo sé / omitir"
+    },
+    {
+      "text": "el piso",
+      "ms": 1613,
+      "reply": "Anoté: qué hay que proteger piso. ¿Tienes un presupuesto máximo en mente? Si no, te muestro las alternativas.\n\nValor (CLP) · entre 0 y 50000000\nEnviar\nNo sé / omitir"
+    },
+    {
+      "text": "sin tope",
+      "ms": 3240,
+      "reply": "Sin tope de presupuesto: te muestro las alternativas.\nSuperficie a pintar: 30,5 m² (paredes), 2 manos.\nPropuesta propuesta:\n• 2 × PINTURA LATEX INTERIOR BLANCO MATE 1 GALON ($18.990 c/u)\n• 1 × RODILLO PINTURA CHIPORRO 23 CM ($5.990 c/u)\n• 1 × BROCHA PINTURA 2 PULGADAS ($2.490 c/u)\n• 1 × BANDEJA PINTURA PARA RODILLO 23 CM ($3.290 c/u)\n• 1 × PLASTICO PROTECTOR 4 X 5 M ($2.990 c/u)\nTotal: $52.740.\nPuedes pedirme una opción más barata, otra marca, cambiar el producto principal o quitar lo que ya tienes, y recalculo. Cuando quieras, dime \"agrega todo al carro\".\n\nRESUMEN DEL CÁLCULO\n\nSuperficie a pi"
+    },
+    {
+      "text": "¿Tienen plástico para proteger el piso?",
+      "ms": 1626,
+      "reply": "¿Qué producto estás buscando? Dame el nombre y, si quieres, la tienda."
+    }
+  ]
+}

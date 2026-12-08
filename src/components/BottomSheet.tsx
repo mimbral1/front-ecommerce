@@ -1,5 +1,6 @@
-import { useEffect, useRef, type ReactNode } from 'react'
+import { useRef, type ReactNode } from 'react'
 import Icon, { type IconName } from './Icon'
+import { useFocusTrap } from '@/hooks/useFocusTrap'
 
 interface Props {
   title: string
@@ -12,28 +13,8 @@ interface Props {
 export default function BottomSheet({ title, icon, onClose, children }: Props) {
   const sheetRef = useRef<HTMLDivElement>(null)
 
-  useEffect(() => {
-    const prevFocus = document.activeElement as HTMLElement | null
-    const sheet = sheetRef.current
-    // Mueve el foco dentro del panel al abrir.
-    const focusables = () => sheet?.querySelectorAll<HTMLElement>('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])') ?? ([] as unknown as NodeListOf<HTMLElement>)
-    const first = focusables()[0]
-    ;(first ?? sheet)?.focus()
-
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') { onClose(); return }
-      if (e.key === 'Tab') {
-        const items = Array.from(focusables())
-        if (!items.length) return
-        const firstEl = items[0]
-        const lastEl = items[items.length - 1]
-        if (e.shiftKey && document.activeElement === firstEl) { e.preventDefault(); lastEl.focus() }
-        else if (!e.shiftKey && document.activeElement === lastEl) { e.preventDefault(); firstEl.focus() }
-      }
-    }
-    document.addEventListener('keydown', onKey)
-    return () => { document.removeEventListener('keydown', onKey); prevFocus?.focus?.() }
-  }, [onClose])
+  // Foco dentro del panel, Tab cíclico, Escape cierra y el foco vuelve al abrir.
+  useFocusTrap(sheetRef, onClose)
 
   return (
     <div className="sheet-overlay" onClick={onClose}>
