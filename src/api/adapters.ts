@@ -59,6 +59,7 @@ export function detailToProduct(d: BffProductDetail, categoryId = ''): Product {
     b2bNet: Math.round((offer ?? gross) / IVA),
     unit: d.measurementUnit ?? 'un',
     imageUrl: d.images[0]?.url,
+    imageUrls: d.images.length ? d.images.map((i) => i.url) : undefined,
     rating: 0,
     reviews: 0,
     stock: stockFrom(d.availability.status, d.available),

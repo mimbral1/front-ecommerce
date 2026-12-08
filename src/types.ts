@@ -45,6 +45,8 @@ export interface Product {
   image?: string
   /** URL de imagen real (cuando el producto viene del BFF). */
   imageUrl?: string
+  /** Todas las fotos del producto, la principal primero (galería de la ficha). */
+  imageUrls?: string[]
   /** Palabra(s) clave para la foto de stock del producto. */
   photo?: string
   rating: number
