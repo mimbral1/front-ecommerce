@@ -102,7 +102,11 @@ async function desktop(browser) {
   await shot(page, 'real-03-propuesta.png')
   const propText = await prop.innerText()
   check('La propuesta muestra precios en CLP', /\$\s?\d{1,3}(\.\d{3})*/.test(propText), propText.slice(0, 300))
-  check('La propuesta incluye un rodillo y no repite la bandeja (regresión H6)', /rodillo/i.test(propText) && (propText.match(/BANDEJA/gi) ?? []).length <= 1, propText.slice(0, 400))
+  fs.writeFileSync(path.join(OUT, 'propuesta.txt'), propText)
+  const names = await prop.locator('.adv-item__top').allInnerTexts()
+  const skus = (await prop.locator('.adv-meta').allInnerTexts()).map((t) => (t.match(/SKU (\S+)/) ?? [])[1]).filter(Boolean)
+  check('La propuesta incluye un rodillo (regresión H6)', names.some((n) => /rodillo/i.test(n)), names)
+  check('Ningún SKU se repite en la propuesta (regresión H6: la bandeja no ocupaba el lugar del rodillo)', new Set(skus).size === skus.length, skus)
 
   // 3. Agregar al carro desde la propuesta (revalida contra pricing/stock reales).
   const cartIdBefore = await page.evaluate(() => localStorage.getItem('mimbral.bff.cartId'))
@@ -117,7 +121,7 @@ async function desktop(browser) {
   check('Se usó el carro del BFF (sin crear uno por línea)', Boolean(cartId) && (!cartIdBefore || cartIdBefore === cartId), { cartIdBefore, cartId })
   const rows = cartId ? sql(`SELECT sku + '|' + CAST(quantity AS varchar) + '|' + CAST(unitPrice AS varchar) FROM CartItem WHERE cartId='${cartId.replace(/'/g, '')}'`) : null
   if (rows) {
-    check('cart-service guardó las líneas en SQL Server (cart_asis.CartItem)', rows.length > 0, rows)
+    check('cart-service guardó TODAS las líneas de la propuesta en SQL Server (cart_asis.CartItem)', rows.length > 0 && skus.every((sku) => rows.some((r) => r.startsWith(`${sku}|`))), { propuesta: skus, carro: rows })
     check('Ninguna línea quedó con precio 0 (precios reales de pricing)', rows.every((r) => Number(r.split('|')[2]) > 0), rows)
   } else {
     check('Consulta SQL del carro (SQL_CMD configurado)', false, 'SQL_CMD no configurado: no se verificó la base')
