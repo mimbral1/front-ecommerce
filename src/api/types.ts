@@ -41,6 +41,8 @@ export interface BffProductCard {
   name: string
   url: string
   image?: string
+  /** Segunda foto del SKU (para el efecto al pasar el cursor). */
+  hoverImage?: string
   brand?: string
   price: BffPrice | null
   available: boolean

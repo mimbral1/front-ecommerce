@@ -12,6 +12,8 @@ interface Props {
   product: Product
   className?: string
   variant?: number
+  /** Segunda foto, que aparece encima al pasar el cursor (sólo si hay foto principal). */
+  hoverSrc?: string
 }
 
 function hueFor(id: string): number {
@@ -30,14 +32,17 @@ export const TILE_PAIRS: ReadonlyArray<[string, string]> = [
   ['#785fdb', '#504899'], // morado
 ]
 
-export default function ProductImage({ product, className, variant = 0 }: Props) {
+export default function ProductImage({ product, className, variant = 0, hoverSrc }: Props) {
   // Si el producto trae imagen real (BFF), se muestra; ante error se cae al tile.
   const [broken, setBroken] = useState(false)
+  const [hoverBroken, setHoverBroken] = useState(false)
   const hue = (hueFor(product.id) + variant * 47) % 360
   if (product.imageUrl && !broken) {
+    const alt = hoverSrc && hoverSrc !== product.imageUrl && !hoverBroken ? hoverSrc : undefined
     return (
-      <div className={`pimg pimg--photo ${className ?? ''}`} role="img" aria-label={product.name}>
+      <div className={`pimg pimg--photo ${alt ? 'pimg--has-alt' : ''} ${className ?? ''}`} role="img" aria-label={product.name}>
         <img src={product.imageUrl} alt={product.name} loading="lazy" onError={() => setBroken(true)} />
+        {alt && <img className="pimg__alt" src={alt} alt="" aria-hidden loading="lazy" onError={() => setHoverBroken(true)} />}
       </div>
     )
   }
