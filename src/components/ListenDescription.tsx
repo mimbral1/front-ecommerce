@@ -145,16 +145,16 @@ export default function ListenDescription({ product, text, readTargetId }: Props
               <button className="lplayer__btn" onClick={toggle} aria-label={status === 'playing' ? 'Pausar' : 'Reproducir'}>
                 <Icon name={status === 'playing' ? 'pause' : 'play'} />
               </button>
-              <button className="lplayer__btn" onClick={close} aria-label="Cerrar reproductor"><Icon name="close" /></button>
+              <button className="lplayer__btn lplayer__btn--close" onClick={close} aria-label="Cerrar reproductor"><Icon name="close" /></button>
             </div>
             <div className="lplayer__bottom">
               <button className="lplayer__read" onClick={readDesc}>Leer descripción</button>
-              <span className="lplayer__t">{mmss(elapsed)}</span>
+              <span className="lplayer__t">{mmss(elapsed).padStart(5, '0')}</span>
               <div className="lplayer__bar" onClick={seek} role="slider" aria-label="Avance" aria-valuemin={0} aria-valuemax={Math.round(total)} aria-valuenow={Math.round(elapsed)} tabIndex={-1}>
                 <span className="lplayer__fill" style={{ width: `${pct}%` }} />
                 <span className="lplayer__knob" style={{ left: `${pct}%` }} />
               </div>
-              <span className="lplayer__t">{mmss(total)}</span>
+              <span className="lplayer__t">{mmss(total).padStart(5, '0')}</span>
             </div>
           </div>
         </div>,
