@@ -191,6 +191,8 @@ export default function Header() {
         </div>
       </div>
 
+      {/* En la ficha queda sólo el encabezado con el buscador: sin accesos rápidos ni barra de categorías. */}
+      {!isProduct && (
       <div className="assistbar" aria-label="Accesos rápidos de compra">
         <div className="assistbar__inner">
           <span className="assistbar__mode">{mode === 'b2b' ? 'Modo empresa' : 'Compra hogar'}</span>
@@ -202,7 +204,9 @@ export default function Header() {
           {mode === 'b2b' && <PriceViewToggle className="assistbar__pv" />}
         </div>
       </div>
+      )}
 
+      {!isProduct && (
       <nav className="catnav" aria-label="Categorías">
         <ul>
           <li><NavLink to="/" end onClick={closeMenu}>Inicio</NavLink></li>
@@ -214,6 +218,7 @@ export default function Header() {
           <li className="catnav__b2b"><NavLink to="/empresas" onClick={closeMenu}>Empresas</NavLink></li>
         </ul>
       </nav>
+      )}
 
       {menuOpen && (
         <div className="mobnav-overlay" onClick={closeMenu}>
