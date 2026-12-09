@@ -3381,3 +3381,26 @@ body { overflow-x: clip; }
   .pview__box { height: 100%; border-radius: 0; }
   .pview__stage { flex: 1; height: auto; padding: 8px 52px; }
 }
+
+/* ===== Ficha: columna derecha como mimbral.cl (09-12): Roboto, precio fino, % y cuotas ===== */
+.pdp__info { font-family: 'Roboto', var(--sans); color: #333; }
+.pdp__info .pdp__brand { font-size: 0.9rem; font-weight: 700; color: #333; letter-spacing: 0; }
+.pdp__info .pdp__title { font-family: 'Roboto', var(--sans); font-size: 2rem; font-weight: 500; line-height: 1.12; letter-spacing: -0.005em; color: #333; text-transform: capitalize; margin: 8px 0 6px; }
+.pdp__info .pdp__sku { display: block; font-size: 1rem; color: #666; margin-bottom: 4px; }
+.pdp__info .pdp__meta { gap: 10px; margin-bottom: 18px; }
+.sharebtn.pdp__share { width: 28px; height: 28px; border: 0; background: none; box-shadow: none; color: #333; font-size: 1.15rem; }
+.mprice { margin: 0 0 18px; }
+.mprice__row { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px 32px; }
+.mprice__now { font-size: 2.45rem; font-weight: 400; line-height: 1.1; color: #e4252b; }
+.mprice__list { font-size: 1.5rem; font-weight: 400; color: #666; text-decoration: line-through; }
+.mprice__pct { font-size: 1.5rem; font-weight: 400; color: #333; }
+.mprice__unit { display: block; margin-top: 2px; font-size: 0.9rem; color: #666; }
+.mprice__cuotas { margin: 8px 0 0; font-size: 1rem; color: #333; }
+.mprice__cuotas strong { font-weight: 700; }
+.mprice__note { margin: 2px 0 0; font-size: 0.78rem; color: #555; }
+@media (max-width: 880px) {
+  .pdp__info .pdp__title { font-size: 1.4rem; }
+  .mprice__row { gap: 4px 16px; }
+  .mprice__now { font-size: 2rem; }
+  .mprice__list, .mprice__pct { font-size: 1.2rem; }
+}

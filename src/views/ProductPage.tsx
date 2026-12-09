@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Link, useParams } from '@/nav'
 import { getCategory } from '@/data/products'
 import { useApp } from '@/context/AppContext'
@@ -43,16 +43,7 @@ export default function ProductPage({ initialProduct }: { initialProduct?: impor
   const [added, setAdded] = useState(false)
   const [sheet, setSheet] = useState<DeliveryTab | null>(null)
   const [variantSel, setVariantSel] = useState<Record<string, string>>({})
-  // Reloj sólo en el navegador: con Date.now() en el primer render el servidor
-  // y el cliente pintaban segundos distintos ("Text content did not match").
-  const [now, setNow] = useState<number | null>(null)
   const recentlyViewed = useRecentlyViewed(id)
-
-  useEffect(() => {
-    setNow(Date.now())
-    const t = setInterval(() => setNow(Date.now()), 1000)
-    return () => clearInterval(t)
-  }, [])
 
   if (!product) {
     if (productLoading) {
@@ -81,18 +72,11 @@ export default function ProductPage({ initialProduct }: { initialProduct?: impor
   const savingsPct = publicTotal > 0 ? Math.round((savings / publicTotal) * 100) : 0
   const earlyPayDiscount = subtotalNet * 0.03 // pago en ≤15 días
 
-  // Cuenta regresiva de la campaña (oferta a público o precio por volumen B2B).
-  // Aviso de tiempo limitado SÓLO con una promoción real que tenga término:
-  // la cuenta va a esa fecha (antes era inventada: siempre "2 días").
-  const campaignEnd = product.promoEndsAt ? Date.parse(product.promoEndsAt) : NaN
-  const showCampaign = Number.isFinite(campaignEnd)
-  const remainingSec = showCampaign && now !== null ? Math.max(0, Math.floor((campaignEnd - now) / 1000)) : 0
-  const cd = {
-    d: Math.floor(remainingSec / 86_400),
-    h: Math.floor((remainingSec % 86_400) / 3_600),
-    m: Math.floor((remainingSec % 3_600) / 60),
-    s: remainingSec % 60,
-  }
+  // Precio a público como en mimbral.cl: precio, normal tachado, % de
+  // descuento y cuotas sin interés (sin aviso de «oferta por tiempo limitado»).
+  const discountPct = Math.round(price.discount * 100)
+  const CUOTAS = 12
+  const cuota = Math.ceil(price.unitGross / CUOTAS)
 
   // «Escuchar descripción general»: sólo si el producto tiene descripción.
   const speech = productSpeech(product)
@@ -116,12 +100,10 @@ export default function ProductPage({ initialProduct }: { initialProduct?: impor
   // Chips comerciales (máx. 4)
   const chips: { label: string; kind: 'ok' | 'plain' | 'red' | 'warn' }[] = []
   const inStock = product.stock > 0
-  if (product.retailOffer) chips.push({ label: 'Oferta', kind: 'red' })
   // Sin stock no se ofrece «Retiro hoy» ni «Solo 0 u.»: se dice «Sin stock».
   if (inStock) chips.push({ label: 'Retiro hoy', kind: 'ok' })
   chips.push({ label: 'Despacho 24-72 hrs', kind: 'plain' })
   chips.push(!inStock ? { label: 'Sin stock', kind: 'warn' } : lowStock ? { label: `Solo ${product.stock} u.`, kind: 'warn' } : { label: 'Stock disponible', kind: 'ok' })
-  chips.push({ label: '12 cuotas sin interés', kind: 'plain' })
   const visibleChips = chips.slice(0, 4)
 
   const variantLabel = variants.length
@@ -149,7 +131,6 @@ export default function ProductPage({ initialProduct }: { initialProduct?: impor
             product={product}
             actions={
               <>
-                <ShareButton title={product.name} text={`Mira este producto en Mimbral: ${product.name}`} whatsappText={`Mira este producto en Mimbral: ${product.name} (${formatCLP(product.retailOffer ?? product.retailPrice)})`} />
                 <button
                   className={`pdp__iconbtn ${wishlist.has(product.id) ? 'is-on' : ''}`}
                   onClick={() => wishlist.toggle(product.id)}
@@ -167,30 +148,33 @@ export default function ProductPage({ initialProduct }: { initialProduct?: impor
         {/* Información principal + compra */}
         <div className="pdp__info">
           <span className="pdp__brand">{product.brand}</span>
-          <h1 className="pdp__title">{product.name}</h1>
+          {/* Nombre como en mimbral.cl: cada palabra con mayúscula inicial. */}
+          <h1 className="pdp__title">{product.name.toLowerCase()}</h1>
+          <span className="pdp__sku">SKU: {product.sku}</span>
           <div className="pdp__meta">
             <Rating value={product.rating} reviews={product.reviews} />
-            <span className="pdp__sku">SKU {product.sku}</span>
+            <ShareButton className="pdp__share" title={product.name} text={`Mira este producto en Mimbral: ${product.name}`} whatsappText={`Mira este producto en Mimbral: ${product.name} (${formatCLP(product.retailOffer ?? product.retailPrice)})`} />
           </div>
 
-          {showCampaign && remainingSec > 0 && (
-            <div className={`pdp__campaign ${mode === 'b2b' ? 'pdp__campaign--b2b' : ''}`}>
-              <span className="pdp__campaign-label"><Icon name="percent" /> {mode === 'b2b' ? 'Precios de campaña de invierno' : 'Oferta por tiempo limitado'}</span>
-              <span className="pdp__campaign-timer" aria-label={`Termina en ${cd.d} días ${cd.h} horas ${cd.m} minutos`}>
-                Termina en <strong>{cd.d}d</strong> <strong>{cd.h}h</strong> <strong>{cd.m}m</strong> <strong>{cd.s}s</strong>
-              </span>
+          {mode === 'b2b' || product.priceUnavailable ? (
+            <div className="pdp__priceblock">
+              <div className="pdp__price-col">
+                <PriceTag product={product} qty={qty} />
+                <span className="pdp__unit">Por {product.unit}</span>
+              </div>
+            </div>
+          ) : (
+            <div className="mprice">
+              <div className="mprice__row">
+                <span className="mprice__now">{formatCLP(price.unitGross)}</span>
+                {discountPct > 0 && <span className="mprice__list">{formatCLP(price.listGross)}</span>}
+                {discountPct > 0 && <span className="mprice__pct">{discountPct}% dcto</span>}
+              </div>
+              {!/^un/i.test(product.unit) && <span className="mprice__unit">Precio por {product.unit.toLowerCase()}</span>}
+              <p className="mprice__cuotas">Hasta <strong>{CUOTAS} cuotas de {formatCLP(cuota)}</strong> sin interés</p>
+              <p className="mprice__note">Valor informativo calculado sobre el precio final</p>
             </div>
           )}
-
-          <div className="pdp__priceblock">
-            <div className="pdp__price-col">
-              {product.promoLabels?.map((label) => (
-                <span key={label} className="pdp__promo"><Icon name="percent" /> {label}</span>
-              ))}
-              <PriceTag product={product} qty={qty} />
-              <span className="pdp__unit">Por {product.unit}</span>
-            </div>
-          </div>
 
           {visibleChips.length > 0 && (
             <div className="pdp__chips">
