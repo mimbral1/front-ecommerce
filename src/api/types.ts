@@ -99,6 +99,8 @@ export interface BffCategoryPage {
   products: BffProductCard[]
   filters: BffFilter[]
   seo: BffSeo
+  /** Opciones de orden (mismo contrato que /search). */
+  sortOptions?: { value: string; label: string }[]
 }
 
 export interface BffHomeSection {
