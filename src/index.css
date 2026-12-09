@@ -55,7 +55,7 @@ body {
   margin: 0;
   font-family: var(--sans);
   color: var(--ink);
-  background: var(--bg);
+  background: #fff; /* fondo de página blanco (09-12); --bg queda para rellenos suaves */
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
@@ -913,7 +913,7 @@ input[type="checkbox"]:focus, input[type="radio"]:focus { box-shadow: 0 0 0 3px 
   .filters, .summary { position: static; }
   .filters--desk { display: none; }
   .toolbar__filter { display: inline-flex; }
-  .toolbar { position: sticky; top: 56px; background: var(--bg); z-index: 20; padding-top: 8px; }
+  .toolbar { position: sticky; top: 56px; background: #fff; z-index: 20; padding-top: 8px; }
   .grid { grid-template-columns: repeat(2, 1fr); }
 }
 @media (max-width: 540px) {
@@ -1375,7 +1375,7 @@ input[type="checkbox"]:focus, input[type="radio"]:focus { box-shadow: 0 0 0 3px 
 .pimg__icon.ic { display: block; }
 
 /* ===================== Checkout guiado ===================== */
-.checkout-shell { min-height: 100vh; background: var(--bg); }
+.checkout-shell { min-height: 100vh; background: #fff; }
 .ckheader { position: sticky; top: 0; z-index: 40; background: #fff; border-bottom: 1px solid var(--line); display: flex; align-items: center; gap: 20px; padding: 12px 22px; max-width: 1180px; margin: 0 auto; }
 .ckheader .brand { margin-right: auto; }
 .ckheader__safe { display: inline-flex; align-items: center; gap: 7px; color: var(--b2b-700); font-weight: 700; font-size: 0.85rem; }
@@ -2016,7 +2016,7 @@ input[type="checkbox"]:focus, input[type="radio"]:focus { box-shadow: 0 0 0 3px 
 .reviewform__actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 12px; }
 
 /* ================= Carro rediseñado (lista compacta tipo Sodimac) ================= */
-.cart2 { min-height: 100vh; background: var(--bg); display: flex; flex-direction: column; }
+.cart2 { min-height: 100vh; background: #fff; display: flex; flex-direction: column; }
 .cart2-hd { position: sticky; top: 0; z-index: 30; display: flex; align-items: center; gap: 8px; background: #fff; border-bottom: 1px solid var(--line); padding: 12px 12px; padding-top: calc(12px + env(safe-area-inset-top, 0)); }
 .cart2-hd__back { background: none; border: none; color: var(--navy); width: 36px; height: 36px; display: grid; place-items: center; font-size: 1.5rem; flex-shrink: 0; }
 .cart2-hd__title { flex: 1; text-align: center; font-family: var(--display); font-weight: 800; font-size: 1.05rem; color: var(--navy-900); }
