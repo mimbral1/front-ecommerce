@@ -48,7 +48,7 @@ export default function ProductGallery({ product, actions, footer }: Props) {
   const thumbs = overflow ? MAX_THUMBS - 1 : count
 
   return (
-    <div className="pgal">
+    <div className={count > 1 ? 'pgal' : 'pgal pgal--single'}>
       {count > 1 && (
         <div className="pgal__thumbs" role="list">
           {Array.from({ length: thumbs }, (_, v) => (
