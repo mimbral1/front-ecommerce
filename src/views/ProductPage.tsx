@@ -7,7 +7,8 @@ import { useApp } from '@/context/AppContext'
 import { useCart } from '@/context/CartContext'
 import PriceTag from '@/components/PriceTag'
 import Rating from '@/components/Rating'
-import ProductImage from '@/components/ProductImage'
+import ProductGallery from '@/components/ProductGallery'
+import ListenDescription from '@/components/ListenDescription'
 import BottomSheet from '@/components/BottomSheet'
 import Icon from '@/components/Icon'
 import Calculator from '@/components/Calculator'
@@ -27,6 +28,7 @@ import { formatCLP, IVA_RATE } from '@/utils/format'
 import { comunas, deliveryInfo, etaLabel } from '@/data/comunas'
 import { warehouseStock } from '@/utils/catalog'
 import { technicalSheet, productDocs } from '@/utils/techsheet'
+import { productSpeech } from '@/utils/speech'
 
 type DeliveryTab = 'despacho' | 'retiro' | 'tienda'
 
@@ -39,7 +41,6 @@ export default function ProductPage({ initialProduct }: { initialProduct?: impor
   const wishlist = useWishlist()
   const [qty, setQty] = useState(1)
   const [added, setAdded] = useState(false)
-  const [view, setView] = useState(0)
   const [sheet, setSheet] = useState<DeliveryTab | null>(null)
   const [variantSel, setVariantSel] = useState<Record<string, string>>({})
   // Reloj sólo en el navegador: con Date.now() en el primer render el servidor
@@ -93,12 +94,9 @@ export default function ProductPage({ initialProduct }: { initialProduct?: impor
     s: remainingSec % 60,
   }
 
-  // Galería: todas las fotos reales del producto (si hay 5, las 5). Sin fotos,
-  // las 3 vistas de color de siempre.
-  const photos = product.imageUrls?.length ? product.imageUrls : product.imageUrl ? [product.imageUrl] : []
-  const galleryCount = photos.length || 3
-  const shownView = Math.min(view, galleryCount - 1)
-  const galleryProduct = (v: number) => (photos.length ? { ...product, imageUrl: photos[v] } : product)
+  // Lo que se lee en «Escuchar descripción general» (precio de 1 unidad).
+  const unitPrice = priceFor(product, 1, mode, customer)
+  const speech = productSpeech(product, unitPrice, mode)
 
   const maxQty = Math.min(product.stock, 30)
   const lowStock = product.stock <= 12
@@ -118,10 +116,12 @@ export default function ProductPage({ initialProduct }: { initialProduct?: impor
 
   // Chips comerciales (máx. 4)
   const chips: { label: string; kind: 'ok' | 'plain' | 'red' | 'warn' }[] = []
+  const inStock = product.stock > 0
   if (product.retailOffer) chips.push({ label: 'Oferta', kind: 'red' })
-  chips.push({ label: 'Retiro hoy', kind: 'ok' })
+  // Sin stock no se ofrece «Retiro hoy» ni «Solo 0 u.»: se dice «Sin stock».
+  if (inStock) chips.push({ label: 'Retiro hoy', kind: 'ok' })
   chips.push({ label: 'Despacho 24-72 hrs', kind: 'plain' })
-  chips.push(lowStock ? { label: `Solo ${product.stock} u.`, kind: 'warn' } : { label: 'Stock disponible', kind: 'ok' })
+  chips.push(!inStock ? { label: 'Sin stock', kind: 'warn' } : lowStock ? { label: `Solo ${product.stock} u.`, kind: 'warn' } : { label: 'Stock disponible', kind: 'ok' })
   chips.push({ label: '12 cuotas sin interés', kind: 'plain' })
   const visibleChips = chips.slice(0, 4)
 
@@ -144,30 +144,25 @@ export default function ProductPage({ initialProduct }: { initialProduct?: impor
       </nav>
 
       <div className="pdp">
-        {/* Galería */}
+        {/* Galería (estilo Walmart): miniaturas a la izquierda, acciones sobre la foto */}
         <div className="pdp__gallery">
-          <div className="pdp__stage">
-            <ProductImage
-              key={photos[shownView] ?? shownView}
-              product={galleryProduct(shownView)}
-              variant={shownView}
-              className="pdp__img"
-            />
-          </div>
-          {galleryCount > 1 && (
-            <div className="pdp__thumbs">
-              {Array.from({ length: galleryCount }, (_, v) => (
+          <ProductGallery
+            product={product}
+            actions={
+              <>
+                <ShareButton title={product.name} text={`Mira este producto en Mimbral: ${product.name}`} whatsappText={`Mira este producto en Mimbral: ${product.name} (${formatCLP(product.retailOffer ?? product.retailPrice)})`} />
                 <button
-                  key={photos[v] ?? v}
-                  className={`pdp__thumb ${shownView === v ? 'is-active' : ''}`}
-                  onClick={() => setView(v)}
-                  aria-label={photos.length ? `Foto ${v + 1} de ${photos.length}` : `Vista ${v + 1}`}
+                  className={`pdp__iconbtn ${wishlist.has(product.id) ? 'is-on' : ''}`}
+                  onClick={() => wishlist.toggle(product.id)}
+                  aria-label={wishlist.has(product.id) ? 'Quitar de favoritos' : 'Agregar a favoritos'}
+                  aria-pressed={wishlist.has(product.id)}
                 >
-                  <ProductImage product={galleryProduct(v)} variant={v} className="pdp__thumb-img" />
+                  <Icon name="heart" filled={wishlist.has(product.id)} />
                 </button>
-              ))}
-            </div>
-          )}
+              </>
+            }
+            footer={<ListenDescription product={product} text={speech} readTargetId="sobre-producto" />}
+          />
         </div>
 
         {/* Información principal + compra */}
@@ -195,17 +190,6 @@ export default function ProductPage({ initialProduct }: { initialProduct?: impor
               ))}
               <PriceTag product={product} qty={qty} />
               <span className="pdp__unit">Por {product.unit}</span>
-            </div>
-            <div className="pdp__iconrow">
-              <ShareButton title={product.name} text={`Mira este producto en Mimbral: ${product.name}`} whatsappText={`Mira este producto en Mimbral: ${product.name} (${formatCLP(product.retailOffer ?? product.retailPrice)})`} />
-              <button
-                className={`pdp__iconbtn ${wishlist.has(product.id) ? 'is-on' : ''}`}
-                onClick={() => wishlist.toggle(product.id)}
-                aria-label={wishlist.has(product.id) ? 'Quitar de favoritos' : 'Agregar a favoritos'}
-                aria-pressed={wishlist.has(product.id)}
-              >
-                <Icon name="heart" filled={wishlist.has(product.id)} />
-              </button>
             </div>
           </div>
 
@@ -328,7 +312,7 @@ export default function ProductPage({ initialProduct }: { initialProduct?: impor
       </div>
 
       {/* Sobre este producto: secciones colapsables (estilo Target) */}
-      <section className="aboutitem">
+      <section className="aboutitem" id="sobre-producto">
         <h2 className="section-title">Sobre este producto</h2>
         <div className="aboutitem__card">
           <Accordion title="Detalles" defaultOpen>
