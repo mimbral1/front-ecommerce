@@ -45,6 +45,8 @@ export interface Product {
   image?: string
   /** URL de imagen real (cuando el producto viene del BFF). */
   imageUrl?: string
+  /** Segunda foto: la tarjeta la muestra al pasar el cursor por la imagen. */
+  hoverImageUrl?: string
   /** Palabra(s) clave para la foto de stock del producto. */
   photo?: string
   rating: number

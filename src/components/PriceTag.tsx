@@ -66,6 +66,16 @@ export default function PriceTag({ product, qty = 1, compact }: Props) {
   }
 
   const hasOffer = Boolean(product.retailOffer)
+  // Tarjeta compacta: precio y precio normal tachado en una sola línea; el %
+  // de descuento va en el círculo sobre la foto (ProductCard).
+  if (compact) {
+    return (
+      <div className={`price price--compact price--row ${hasOffer ? 'price--sale' : ''}`}>
+        <span className="price__now">{formatCLP(price.unitGross)}</span>
+        {hasOffer && <span className="price__list">{formatCLP(product.retailPrice)}</span>}
+      </div>
+    )
+  }
   return (
     <div className={`price ${compact ? 'price--compact' : ''}`}>
       {hasOffer && <span className="price__list">{formatCLP(product.retailPrice)}</span>}

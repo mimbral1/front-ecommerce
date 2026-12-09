@@ -30,6 +30,7 @@ export function cardToProduct(card: BffProductCard, categoryId = ''): Product {
     b2bNet: Math.round((offer ?? gross) / IVA),
     unit: 'un',
     imageUrl: card.image,
+    hoverImageUrl: card.hoverImage,
     rating: 0,
     reviews: 0,
     stock: stockFrom(card.availability.status, card.available),
