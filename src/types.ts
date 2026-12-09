@@ -47,6 +47,8 @@ export interface Product {
   imageUrl?: string
   /** Segunda foto: la tarjeta la muestra al pasar el cursor por la imagen. */
   hoverImageUrl?: string
+  /** Todas las fotos del producto, la principal primero (galería de la ficha). */
+  imageUrls?: string[]
   /** Palabra(s) clave para la foto de stock del producto. */
   photo?: string
   rating: number

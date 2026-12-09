@@ -93,6 +93,13 @@ export default function ProductPage({ initialProduct }: { initialProduct?: impor
     s: remainingSec % 60,
   }
 
+  // Galería: todas las fotos reales del producto (si hay 5, las 5). Sin fotos,
+  // las 3 vistas de color de siempre.
+  const photos = product.imageUrls?.length ? product.imageUrls : product.imageUrl ? [product.imageUrl] : []
+  const galleryCount = photos.length || 3
+  const shownView = Math.min(view, galleryCount - 1)
+  const galleryProduct = (v: number) => (photos.length ? { ...product, imageUrl: photos[v] } : product)
+
   const maxQty = Math.min(product.stock, 30)
   const lowStock = product.stock <= 12
   const del = deliveryInfo(comuna, product)
@@ -140,20 +147,27 @@ export default function ProductPage({ initialProduct }: { initialProduct?: impor
         {/* Galería */}
         <div className="pdp__gallery">
           <div className="pdp__stage">
-            <ProductImage product={product} variant={view} className="pdp__img" />
+            <ProductImage
+              key={photos[shownView] ?? shownView}
+              product={galleryProduct(shownView)}
+              variant={shownView}
+              className="pdp__img"
+            />
           </div>
-          <div className="pdp__thumbs">
-            {[0, 1, 2].map((v) => (
-              <button
-                key={v}
-                className={`pdp__thumb ${view === v ? 'is-active' : ''}`}
-                onClick={() => setView(v)}
-                aria-label={`Vista ${v + 1}`}
-              >
-                <ProductImage product={product} variant={v} className="pdp__thumb-img" />
-              </button>
-            ))}
-          </div>
+          {galleryCount > 1 && (
+            <div className="pdp__thumbs">
+              {Array.from({ length: galleryCount }, (_, v) => (
+                <button
+                  key={photos[v] ?? v}
+                  className={`pdp__thumb ${shownView === v ? 'is-active' : ''}`}
+                  onClick={() => setView(v)}
+                  aria-label={photos.length ? `Foto ${v + 1} de ${photos.length}` : `Vista ${v + 1}`}
+                >
+                  <ProductImage product={galleryProduct(v)} variant={v} className="pdp__thumb-img" />
+                </button>
+              ))}
+            </div>
+          )}
         </div>
 
         {/* Información principal + compra */}
