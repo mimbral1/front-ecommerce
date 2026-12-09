@@ -2,21 +2,18 @@
 
 import { useMemo, useState } from 'react'
 import { Link, useParams } from '@/nav'
-import { getCategory } from '@/data/products'
+import { getCategory, productsByCategory } from '@/data/products'
 import { useCategoryTree } from '@/context/CategoryTreeContext'
 import { findNavCategory } from '@/lib/categoryTree'
-import { availabilityFor } from '@/utils/catalog'
 import { useApp } from '@/context/AppContext'
 import ProductCard from '@/components/ProductCard'
 import { TILE_PAIRS } from '@/components/ProductImage'
 import ProductTable from '@/components/ProductTable'
 import PriceViewToggle from '@/components/PriceViewToggle'
+import ListingView, { FacetSection } from '@/components/ListingView'
 import Icon, { subcatIconName, type IconName } from '@/components/Icon'
-import { ProductGridSkeleton } from '@/components/Skeleton'
-import { useBriefLoading } from '@/hooks/useBriefLoading'
-import { useCategoryProducts } from '@/hooks/useBffCatalog'
-
-type SortKey = 'relevancia' | 'precio-asc' | 'precio-desc' | 'vendidos' | 'rating' | 'disponibilidad'
+import { fetchCategoryListing, type ListingResult } from '@/api/listing.api'
+import { localListing, useListing, useListingQuery } from '@/hooks/useListing'
 
 /** Color estable derivado del nombre: cada subcategoría luce distinta. */
 function subcatHue(s: string): number {
@@ -48,7 +45,7 @@ interface CategoryView {
   total?: number
 }
 
-export default function CategoryPage({ initialProducts, initialCategory }: { initialProducts?: import('@/types').Product[]; initialCategory?: InitialCategory } = {}) {
+export default function CategoryPage({ initialListing, initialCategory }: { initialListing?: ListingResult; initialCategory?: InitialCategory } = {}) {
   const { slug = '' } = useParams()
   const { mode } = useApp()
   const { roots } = useCategoryTree()
@@ -87,55 +84,33 @@ export default function CategoryPage({ initialProducts, initialCategory }: { ini
       path: [{ label: mock.name, url: `/categoria/${mock.slug}` }],
     }
   }, [roots, slug, initialCategory])
-  const [sort, setSort] = useState<SortKey>('relevancia')
-  const [onlyOffers, setOnlyOffers] = useState(false)
-  const [pickup, setPickup] = useState(false)
-  const [delivery, setDelivery] = useState(false)
-  const [brands, setBrands] = useState<string[]>([])
-  const [subcat, setSubcat] = useState<string | null>(null)
-  const [filtersOpen, setFiltersOpen] = useState(false)
   const [view, setView] = useState<'grid' | 'list' | 'table'>('grid')
-  const briefLoading = useBriefLoading([slug, sort, onlyOffers, pickup, delivery, brands.join(','), subcat ?? ''])
+  const [query, setQuery, clear] = useListingQuery()
 
-  // Productos del BFF (search-service por categoría) o mocks locales.
-  const { data: all, loading: bffLoading } = useCategoryProducts(category?.id ?? '', slug, initialProducts)
-  const loading = briefLoading || bffLoading
-  const brandList = useMemo(() => Array.from(new Set(all.map((p) => p.brand))).sort(), [all])
+  // Productos, marcas (sólo de esta categoría), orden y paginado: del servidor.
+  const { data: result, loading, error, retry } = useListing(
+    `cat:${slug}`,
+    query,
+    (lq) => fetchCategoryListing(slug, lq),
+    {
+      initial: initialListing,
+      enabled: !!category,
+      // Categorías de la maqueta (sin BFF o que el catálogo no tiene): datos de ejemplo.
+      fallback: (lq) => localListing(productsByCategory(category?.id ?? ''), lq),
+      fallbackOnError: true,
+    },
+  )
   const subcatTiles = category?.subcats ?? []
-  const filtersActive = onlyOffers || pickup || delivery || brands.length > 0 || subcat !== null
-  const resultCount = !filtersActive && category?.total != null ? category.total : null
 
-  const items = useMemo(() => {
-    let list = all
-    if (subcat) {
-      const terms = subcat.toLowerCase().split(/\s+/).filter((t) => t.length > 2)
-      list = list.filter((p) => {
-        const hay = `${p.name} ${p.brand} ${Object.values(p.specs).join(' ')}`.toLowerCase()
-        return terms.some((t) => hay.includes(t))
-      })
-      // Si el match es demasiado estrecho, no dejamos la grilla vacía.
-      if (!list.length) list = all
-    }
-    if (onlyOffers) list = list.filter((p) => p.retailOffer)
-    if (brands.length) list = list.filter((p) => brands.includes(p.brand))
-    if (pickup) list = list.filter((p) => availabilityFor(p).pickupToday)
-    if (delivery) list = list.filter((p) => availabilityFor(p).delivery)
-    const price = (p: (typeof list)[number]) => p.retailOffer ?? p.retailPrice
-    switch (sort) {
-      case 'precio-asc': return [...list].sort((a, b) => price(a) - price(b))
-      case 'precio-desc': return [...list].sort((a, b) => price(b) - price(a))
-      case 'vendidos': return [...list].sort((a, b) => b.reviews - a.reviews)
-      case 'rating': return [...list].sort((a, b) => b.rating - a.rating)
-      case 'disponibilidad': return [...list].sort((a, b) => b.stock - a.stock)
-      default: return list
-    }
-  }, [all, sort, onlyOffers, brands, pickup, delivery, subcat])
-
-  const toggleBrand = (b: string) =>
-    setBrands((prev) => (prev.includes(b) ? prev.filter((x) => x !== b) : [...prev, b]))
-
-  const clearFilters = () => { setOnlyOffers(false); setPickup(false); setDelivery(false); setBrands([]); setSubcat(null) }
-  const activeCount = (onlyOffers ? 1 : 0) + (pickup ? 1 : 0) + (delivery ? 1 : 0) + brands.length + (subcat ? 1 : 0)
+  // Columna «Categorías»: las subcategorías; si es la última del árbol, sus hermanas.
+  const sideCats = useMemo(() => {
+    if (subcatTiles.some((c) => c.href)) return { items: subcatTiles.filter((c) => c.href) as { name: string; href: string }[], current: '' }
+    const hit = findNavCategory(roots, slug)
+    const parent = hit && hit.path.length > 1 ? hit.path[hit.path.length - 2] : null
+    return parent
+      ? { items: parent.children.map((c) => ({ name: c.name, href: c.href })), current: hit!.node.href }
+      : { items: [], current: '' }
+  }, [subcatTiles, roots, slug])
 
   if (!category) {
     return (
@@ -146,49 +121,27 @@ export default function CategoryPage({ initialProducts, initialCategory }: { ini
     )
   }
 
-  const FiltersPanel = (
-    <>
-      <div className="filters__group">
-        <h4>Disponibilidad</h4>
-        <label className="filters__check"><input type="checkbox" checked={pickup} onChange={(e) => setPickup(e.target.checked)} /> Retiro hoy en tienda</label>
-        <label className="filters__check"><input type="checkbox" checked={delivery} onChange={(e) => setDelivery(e.target.checked)} /> Disponible para despacho</label>
-        <label className="filters__check"><input type="checkbox" checked={onlyOffers} onChange={(e) => setOnlyOffers(e.target.checked)} /> Solo ofertas</label>
-      </div>
-      <div className="filters__group">
-        <h4>Marca</h4>
-        {brandList.map((b) => (
-          <label className="filters__check" key={b}>
-            <input type="checkbox" checked={brands.includes(b)} onChange={() => toggleBrand(b)} /> {b}
-          </label>
+  const catsSection = sideCats.items.length > 0 && (
+    <FacetSection title="Categorías">
+      <ul className="facet__list facet__links">
+        {sideCats.items.map((c) => (
+          <li key={c.href}>
+            <Link to={c.href} className={c.href === sideCats.current ? 'is-active' : ''}>{c.name}</Link>
+          </li>
         ))}
-      </div>
-      <div className="filters__group">
-        <h4>Otras categorías</h4>
-        <ul className="filters__cats">
-          {roots.map((c) => (
-            <li key={c.id}>
-              <Link to={c.href} className={c.href === category.path[0]?.url ? 'is-active' : ''}>
-                <Icon name={c.icon} /> {c.name}
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </div>
-    </>
+      </ul>
+    </FacetSection>
   )
 
-  const sortSelect = (
-    <label className="toolbar__sort">
-      <span className="toolbar__sort-lbl">Ordenar</span>
-      <select value={sort} onChange={(e) => setSort(e.target.value as SortKey)} aria-label="Ordenar productos">
-        <option value="relevancia">Relevancia</option>
-        <option value="precio-asc">Menor precio</option>
-        <option value="precio-desc">Mayor precio</option>
-        <option value="vendidos">Más vendidos</option>
-        <option value="rating">Mejor evaluados</option>
-        <option value="disponibilidad">Disponibilidad</option>
-      </select>
-    </label>
+  const toolbarExtra = (
+    <>
+      {mode === 'b2b' && <PriceViewToggle className="toolbar__pv" />}
+      <div className="viewtoggle" role="group" aria-label="Tipo de vista">
+        <button className={view === 'grid' ? 'is-active' : ''} onClick={() => setView('grid')} aria-label="Vista grilla" aria-pressed={view === 'grid'}><Icon name="grid" /></button>
+        <button className={view === 'list' ? 'is-active' : ''} onClick={() => setView('list')} aria-label="Vista lista" aria-pressed={view === 'list'}><Icon name="list" /></button>
+        {mode === 'b2b' && <button className={view === 'table' ? 'is-active' : ''} onClick={() => setView('table')} aria-label="Vista tabla" aria-pressed={view === 'table'}><Icon name="doc" /></button>}
+      </div>
+    </>
   )
 
   return (
@@ -198,7 +151,7 @@ export default function CategoryPage({ initialProducts, initialCategory }: { ini
         {category.path.slice(0, -1).map((b) => (
           <span key={b.url}> <span aria-hidden>/</span> <Link to={b.url}>{b.label}</Link></span>
         ))}
-        {' '}<span aria-hidden>/</span> {subcat ? <><Link to={`/categoria/${category.slug}`}>{category.name}</Link> <span aria-hidden>/</span> <strong>{subcat}</strong></> : <strong>{category.name}</strong>}
+        {' '}<span aria-hidden>/</span> <strong>{category.name}</strong>
       </nav>
 
       {subcatTiles.length ? (
@@ -218,110 +171,31 @@ export default function CategoryPage({ initialProducts, initialCategory }: { ini
                 <span>{name}</span>
               </>
             )
-            return href ? (
-              <Link key={name} to={href} className="subtile">{inner}</Link>
-            ) : (
-              <button key={name} className={`subtile ${subcat === name ? 'is-active' : ''}`} aria-pressed={subcat === name} onClick={() => setSubcat(subcat === name ? null : name)}>
-                {inner}
-              </button>
-            )
+            // Subcategorías de la maqueta (sin ruta propia): se buscan por nombre.
+            return <Link key={name} to={href ?? `/buscar?q=${encodeURIComponent(name)}`} className="subtile">{inner}</Link>
           })}
-          <button className={`subtile subtile--all ${!subcat ? 'is-active' : ''}`} aria-pressed={!subcat} onClick={() => setSubcat(null)}>
-            <span className="subtile__media subtile__media--all"><Icon name={category.icon} /></span>
-            <span>Ver todo</span>
-          </button>
         </section>
       ) : null}
 
-      <div className="cat-layout">
-        <aside className="filters filters--desk">
-          <div className="filters__summary">
-            <span>{category.name}</span>
-            <strong>{subcat ?? 'Todo el catálogo'}</strong>
-            <small>{resultCount ?? items.length} resultados</small>
-          </div>
-          <div className="filters__top">
-            <h3>Filtrar</h3>
-            {activeCount > 0 && <button className="link-btn" onClick={clearFilters}>Limpiar</button>}
-          </div>
-          {FiltersPanel}
-        </aside>
-
-        <section className="cat-main">
-          <header className="cathead">
-            <div>
-              <span className="cathead__eyebrow">{category.name}</span>
-              <h1 className="cathead__title">{subcat ?? category.name}</h1>
+      <ListingView
+        title={category.name}
+        result={result}
+        loading={loading}
+        error={error}
+        onRetry={retry}
+        query={query}
+        onQuery={setQuery}
+        onClear={clear}
+        sidebarTop={catsSection}
+        toolbarExtra={toolbarExtra}
+        renderItems={(items) =>
+          view === 'table' ? <ProductTable products={items} /> : (
+            <div className={`grid listing__grid ${view === 'list' ? 'grid--list' : ''}`}>
+              {items.map((p) => <ProductCard key={p.id} product={p} />)}
             </div>
-            {category.blurb && <p className="cathead__desc">{category.blurb}</p>}
-          </header>
-
-          <div className="toolbar">
-            <div className="toolbar__left">
-              <button className="toolbar__filter" onClick={() => setFiltersOpen(true)}>
-                <Icon name="filter" /> Filtros{activeCount ? <span className="toolbar__count">{activeCount}</span> : null}
-              </button>
-              <span className="toolbar__results" aria-live="polite">{resultCount ?? items.length} {(resultCount ?? items.length) === 1 ? 'producto' : 'productos'}</span>
-            </div>
-            <div className="toolbar__right">
-              {mode === 'b2b' && <PriceViewToggle className="toolbar__pv" />}
-              {sortSelect}
-              <div className="viewtoggle" role="group" aria-label="Tipo de vista">
-                <button className={view === 'grid' ? 'is-active' : ''} onClick={() => setView('grid')} aria-label="Vista grilla" aria-pressed={view === 'grid'}><Icon name="grid" /></button>
-                <button className={view === 'list' ? 'is-active' : ''} onClick={() => setView('list')} aria-label="Vista lista" aria-pressed={view === 'list'}><Icon name="list" /></button>
-                {mode === 'b2b' && <button className={view === 'table' ? 'is-active' : ''} onClick={() => setView('table')} aria-label="Vista tabla" aria-pressed={view === 'table'}><Icon name="doc" /></button>}
-              </div>
-            </div>
-          </div>
-
-          {activeCount > 0 && (
-            <div className="activechips">
-              {subcat && <button className="afchip" onClick={() => setSubcat(null)}>{subcat} <Icon name="close" /></button>}
-              {onlyOffers && <button className="afchip" onClick={() => setOnlyOffers(false)}>Ofertas <Icon name="close" /></button>}
-              {pickup && <button className="afchip" onClick={() => setPickup(false)}>Retiro hoy <Icon name="close" /></button>}
-              {delivery && <button className="afchip" onClick={() => setDelivery(false)}>Despacho <Icon name="close" /></button>}
-              {brands.map((b) => (
-                <button key={b} className="afchip" onClick={() => toggleBrand(b)}>{b} <Icon name="close" /></button>
-              ))}
-              <button className="activechips__clear" onClick={clearFilters}>Limpiar todo</button>
-            </div>
-          )}
-
-          {loading ? (
-            <ProductGridSkeleton count={Math.min(10, Math.max(5, all.length))} />
-          ) : items.length ? (
-            view === 'table' ? (
-              <ProductTable products={items} />
-            ) : (
-              <div className={`grid ${view === 'list' ? 'grid--list' : ''}`}>
-                {items.map((p) => <ProductCard key={p.id} product={p} />)}
-              </div>
-            )
-          ) : (
-            <div className="empty empty--cat">
-              <p>No hay productos con esos filtros.</p>
-              <button className="btn btn--ghost" onClick={clearFilters}>Limpiar filtros</button>
-            </div>
-          )}
-        </section>
-      </div>
-
-      {/* Drawer de filtros (mobile) */}
-      {filtersOpen && (
-        <div className="drawer-overlay" onClick={() => setFiltersOpen(false)}>
-          <div className="drawer drawer--bottom" onClick={(e) => e.stopPropagation()} role="dialog" aria-label="Filtros">
-            <div className="drawer__head">
-              <h3>Filtrar</h3>
-              <button className="drawer__close" onClick={() => setFiltersOpen(false)} aria-label="Cerrar"><Icon name="close" /></button>
-            </div>
-            <div className="drawer__body filters">{FiltersPanel}</div>
-            <div className="drawer__foot">
-              <button className="btn btn--ghost" onClick={clearFilters}>Limpiar</button>
-              <button className="btn btn--primary" onClick={() => setFiltersOpen(false)}>Ver {items.length} productos</button>
-            </div>
-          </div>
-        </div>
-      )}
+          )
+        }
+      />
     </div>
   )
 }
