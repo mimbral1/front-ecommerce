@@ -62,9 +62,6 @@ export default function ProductCard({ product }: { product: Product }) {
         {spec && <span className="card__attr">{spec}</span>}
         {product.reviews > 0 && <Rating value={product.rating} reviews={product.reviews} />}
         <PriceTag product={product} qty={1} compact />
-        {product.promoLabels?.length ? (
-          <span className="card__promo" title={product.promoLabels.join(' · ')}>{product.promoLabels[0]}</span>
-        ) : null}
         {product.unit && product.unit !== 'un' && <span className="card__unit">Precio por {product.unit}</span>}
         {sinStock && !product.priceUnavailable && <span className="card__nostock">Sin stock</span>}
 

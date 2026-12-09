@@ -150,11 +150,6 @@ function ProductCardMini({ product, interactive }: { product: ProductCardData; i
           {product.format ? ` · ${product.format}` : ''} · <Stock availability={product.availability} />
         </span>
         {product.reason && <p className="adv-pcard__reason">{product.reason}</p>}
-        {Array.isArray(product.promotions) && product.promotions.length > 0 && (
-          <span className="adv-pcard__promo">
-            <Icon name="percent" /> {product.promotions.slice(0, 2).map(String).join(' · ')}
-          </span>
-        )}
         <Flags flags={verificationFlags(product)} />
         <PriceText price={price} listPrice={product.listPrice} />
         {interactive && canAdd(product) && (
