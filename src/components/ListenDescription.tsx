@@ -79,7 +79,8 @@ export default function ListenDescription({ product, text, readTargetId }: Props
     const speak = (k: number) => {
       if (my !== turn.current) return
       if (k >= chunks.length) {
-        setStatus('idle'); setChunk(0); setElapsed(total)
+        // Terminó la lectura: el reproductor se cierra solo.
+        setStatus('idle'); setChunk(0); setElapsed(0); setOpen(false)
         return
       }
       setChunk(k)
