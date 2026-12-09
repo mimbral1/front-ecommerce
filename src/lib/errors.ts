@@ -54,6 +54,8 @@ export const ERROR_MESSAGES: Record<string, string> = {
   VALIDATION_ERROR: 'Revisa los datos ingresados e intenta otra vez.',
   BAD_REQUEST: 'Revisa los datos ingresados e intenta otra vez.',
   DOWNSTREAM_SERVICE_ERROR: 'Estamos con una intermitencia. Vuelve a intentarlo en unos minutos.',
+  // Código de negocio de cart-service que el BFF entrega en `details`.
+  PRICE_UNAVAILABLE: 'No pudimos confirmar el precio de este producto, así que no lo agregamos. Intenta nuevamente en unos minutos.',
   INTERNAL_ERROR: GENERIC,
 
   // --- Alias/semántica esperada por el negocio (brief) ---
@@ -71,6 +73,8 @@ export const ERROR_MESSAGES: Record<string, string> = {
 /** Devuelve un mensaje apto para mostrar al cliente a partir de cualquier error. */
 export function toUserMessage(err: unknown): string {
   if (isBffError(err)) {
+    const downstream = downstreamCode(err)
+    if (downstream && ERROR_MESSAGES[downstream]) return ERROR_MESSAGES[downstream]
     return ERROR_MESSAGES[err.code] ?? err.message ?? GENERIC
   }
   return GENERIC
@@ -79,4 +83,16 @@ export function toUserMessage(err: unknown): string {
 /** Type guard de BffError. */
 export function isBffError(err: unknown): err is BffError {
   return err instanceof Error && typeof (err as BffError).code === 'string'
+}
+
+/**
+ * Un error de negocio de un servicio downstream (p. ej. cart-service
+ * PRICE_UNAVAILABLE) llega como DOWNSTREAM_SERVICE_ERROR con el cuerpo del
+ * servicio en `details`: `{ error: { code } }` o `{ code }`.
+ */
+function downstreamCode(err: BffError): string | undefined {
+  if (err.code !== 'DOWNSTREAM_SERVICE_ERROR') return undefined
+  const d = err.details as { code?: unknown; error?: { code?: unknown } } | undefined
+  const code = d?.error?.code ?? d?.code
+  return typeof code === 'string' ? code : undefined
 }
