@@ -152,6 +152,12 @@ export interface BffCart {
     totalFormatted: string
   }
   checkoutId?: string
+  /** Sólo en POST /cart/:id/validate: estado e issues de cart-service. */
+  validation?: {
+    status: string
+    validatedFor: string
+    issues: { code: string; severity: string; message: string; cartItemId?: string }[]
+  }
 }
 
 export interface BffCheckoutHandoff {
