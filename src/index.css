@@ -3474,3 +3474,10 @@ body { overflow-x: clip; }
 /* Foto de la tarjeta siempre cuadrada: sin esto, una foto vertical (p. ej. un
    mezclador) estira la caja porque aspect-ratio deja crecer al contenido. */
 .card__media { min-height: 0; overflow: hidden; }
+
+/* Producto con una sola foto: no hay miniaturas, la foto va en la columna
+   grande (mismo tamaño y alineación que con varias fotos). */
+.pgal--single .pgal__main { grid-column: 2; }
+@media (max-width: 880px) {
+  .pgal--single .pgal__main { grid-column: auto; }
+}
