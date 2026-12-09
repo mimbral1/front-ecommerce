@@ -17,8 +17,8 @@
   --red: #b82222;
   --red-700: #911d1d;
   /* Azul del botón «Agregar» de las tarjetas de producto */
-  --add: #213663;
-  --add-700: #16253f;
+  --add: #072C75;
+  --add-700: #052057;
   --amber: #f5c03e;
   --amber-600: #e0a229;
   --orange: #b82222;
@@ -695,7 +695,7 @@ input[type="checkbox"]:focus, input[type="radio"]:focus { box-shadow: 0 0 0 3px 
 .card__actions { display: flex; gap: 8px; margin-top: auto; align-items: stretch; }
 .card__actions .card__add { flex: 1; padding: 11px 12px; }
 /* «Agregar» en azul (modo Personas). En Empresas sigue el verde del modo B2B. */
-.app:not(.app--b2b) .card__actions .btn--primary.card__add { background: var(--add); box-shadow: 0 2px 6px rgba(33, 54, 99,  0.22); }
+.app:not(.app--b2b) .card__actions .btn--primary.card__add { background: var(--add); box-shadow: 0 2px 6px rgba(7, 44, 117, 0.25); }
 .app:not(.app--b2b) .card__actions .btn--primary.card__add:hover { background: var(--add-700); }
 /* Estado "en carro": stepper enlazado al carro (estilo app) */
 .card__incart { flex: 1; display: grid; grid-template-columns: 40px 1fr 40px; align-items: center; border: 1.5px solid var(--navy); border-radius: var(--radius-sm); overflow: hidden; background: #fff; }
@@ -3453,3 +3453,20 @@ body { overflow-x: clip; }
   .listing__tools { width: 100%; justify-content: space-between; }
   .listing__sort span { display: none; }
 }
+
+/* ===== Botones «Agregar» en #072C75 (B2C) ===== */
+.app:not(.app--b2b) .btn--primary.pdp__add,
+.app:not(.app--b2b) .btn--primary.buybar__btn,
+.app:not(.app--b2b) .btn--primary.ptable__add,
+.app:not(.app--b2b) .btn--primary.compare__add { background: var(--add); box-shadow: 0 2px 6px rgba(7, 44, 117, 0.25); }
+.app:not(.app--b2b) .btn--primary.pdp__add:hover,
+.app:not(.app--b2b) .btn--primary.buybar__btn:hover,
+.app:not(.app--b2b) .btn--primary.ptable__add:hover,
+.app:not(.app--b2b) .btn--primary.compare__add:hover { background: var(--add-700); }
+.app:not(.app--b2b) .card__incart { border-color: var(--add); }
+.app:not(.app--b2b) .card__incart button,
+.app:not(.app--b2b) .card__incart-q strong { color: var(--add); }
+.app:not(.app--b2b) .btn--primary.pdp__add:disabled,
+.app:not(.app--b2b) .btn--primary.buybar__btn:disabled,
+.app:not(.app--b2b) .btn--primary.ptable__add:disabled,
+.app:not(.app--b2b) .btn--primary.compare__add:disabled { box-shadow: none; }
