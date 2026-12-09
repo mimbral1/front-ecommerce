@@ -94,9 +94,8 @@ export default function ProductPage({ initialProduct }: { initialProduct?: impor
     s: remainingSec % 60,
   }
 
-  // Lo que se lee en «Escuchar descripción general» (precio de 1 unidad).
-  const unitPrice = priceFor(product, 1, mode, customer)
-  const speech = productSpeech(product, unitPrice, mode)
+  // «Escuchar descripción general»: sólo si el producto tiene descripción.
+  const speech = productSpeech(product)
 
   const maxQty = Math.min(product.stock, 30)
   const lowStock = product.stock <= 12
