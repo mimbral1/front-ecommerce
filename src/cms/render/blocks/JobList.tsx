@@ -2,12 +2,14 @@ import Icon from '@/components/Icon'
 import type { JobListBlock } from '../../blocks'
 import { CmsLink, actionClassName } from '../CmsLink'
 import { inline } from '../RichText'
+import { useSectionMark } from '../../editor/context'
 
 /** Vacantes abiertas con botón de postulación y nota al pie. */
-export default function JobListSection({ data }: { data: JobListBlock }) {
+export default function JobListSection({ data, sectionId }: { data: JobListBlock; sectionId?: string }) {
+  const mark = useSectionMark(sectionId)
   const { action } = data
   return (
-    <section className="row">
+    <section className="row" {...mark}>
       <h2 className="section-title">{data.title}</h2>
       <ul className="joblist">
         {data.items.map((j) => (

@@ -1,7 +1,7 @@
 'use client'
 import { useMemo } from 'react'
 import type { BffHome } from '@/api/types'
-import { useApp } from '@/context/AppContext'
+import { useAudience, useEditorPage } from '../editor/context'
 import { useBffHome } from '@/hooks/useBffHome'
 import type { CmsSection, StorefrontPage } from '../blocks'
 import CmsBlocks from './CmsBlocks'
@@ -22,12 +22,14 @@ function isB2BCustomerPanel(s: CmsSection): boolean {
  * panel: los bloques marcados «Empresas + con sesión» reemplazan la portada
  * completa (y el resto no se muestra).
  */
-export default function CmsHomeView({ page, initialHome }: { page: StorefrontPage; initialHome?: BffHome | null }) {
-  const { mode, customer } = useApp()
+export default function CmsHomeView({ page: published, initialHome }: { page: StorefrontPage; initialHome?: BffHome | null }) {
+  // En modo editor, el borrador del OMS para la portada (mismo slug).
+  const page = useEditorPage(published)
+  const { mode, hasSession } = useAudience()
   const home = useBffHome(initialHome)
   const pageData = useMemo(() => ({ home }), [home])
 
-  const b2bPanel = mode === 'b2b' && Boolean(customer)
+  const b2bPanel = mode === 'b2b' && hasSession
   const sections = page.sections.filter((s) => isB2BCustomerPanel(s) === b2bPanel)
 
   return (

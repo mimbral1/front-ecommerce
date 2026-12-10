@@ -1,10 +1,12 @@
 import type { BrandStripBlock } from '../../blocks'
 import { CmsLink } from '../CmsLink'
+import { useSectionMark } from '../../editor/context'
 
 /** Franja de marcas con su inicial (o logo) y categoría. */
-export default function BrandStripSection({ data }: { data: BrandStripBlock }) {
+export default function BrandStripSection({ data, sectionId }: { data: BrandStripBlock; sectionId?: string }) {
+  const mark = useSectionMark(sectionId)
   return (
-    <section className="brandstrip">
+    <section className="brandstrip" {...mark}>
       <div className="row__head">
         <span className="brandstrip__label">{data.label}</span>
         {data.more && <CmsLink href={data.more.href} className="row__more">{data.more.label}</CmsLink>}

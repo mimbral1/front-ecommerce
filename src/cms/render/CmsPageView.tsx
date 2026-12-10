@@ -1,6 +1,6 @@
 'use client'
 import { useMemo, useState, type ReactNode } from 'react'
-import { useApp } from '@/context/AppContext'
+import { useAudience, useEditorPage } from '../editor/context'
 import type { BlockType, CmsSection, PageHeroBlock, StorefrontPage } from '../blocks'
 import CmsBlocks, { sectionsFor } from './CmsBlocks'
 import { CmsPageDataProvider } from './CmsPageContext'
@@ -23,13 +23,15 @@ function isFullWidth(s: CmsSection): boolean {
  * `<div className="container">`. Los bloques que traen su propio contenedor
  * (legal, crédito, «En tienda») van sueltos.
  */
-export default function CmsPageView({ page }: { page: StorefrontPage }) {
-  const { mode, customer } = useApp()
+export default function CmsPageView({ page: published }: { page: StorefrontPage }) {
+  // En modo editor, el borrador del OMS para esta página (mismo slug).
+  const page = useEditorPage(published)
+  const { mode, hasSession } = useAudience()
   // Un bloque puede reemplazar la página entera (confirmación del crédito).
   const [replacement, setReplacement] = useState<ReactNode>(null)
   const pageData = useMemo(() => ({ replacePage: (node: ReactNode) => setReplacement(node) }), [])
 
-  const sections = sectionsFor(page.sections, 'MAIN', mode, Boolean(customer))
+  const sections = sectionsFor(page.sections, 'MAIN', mode, hasSession)
   const groups: Array<{ full: boolean; sections: CmsSection[] }> = []
   for (const s of sections) {
     const full = isFullWidth(s)

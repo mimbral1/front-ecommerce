@@ -1,9 +1,11 @@
 import { useState, type FormEvent } from 'react'
 import Icon from '@/components/Icon'
 import type { FooterNewsletterBlock } from '@/cms/blocks'
+import { useSectionMark } from '@/cms/editor/context'
 
 /** Newsletter compacto: texto a la izquierda, input + botón a la derecha (bloque `footer-newsletter`). */
-export default function FooterNewsletter({ data }: { data: FooterNewsletterBlock }) {
+export default function FooterNewsletter({ data, sectionId }: { data: FooterNewsletterBlock; sectionId?: string }) {
+  const mark = useSectionMark(sectionId)
   const [news, setNews] = useState<'idle' | 'sending' | 'done'>('idle')
   const onNews = (e: FormEvent) => {
     e.preventDefault()
@@ -13,7 +15,7 @@ export default function FooterNewsletter({ data }: { data: FooterNewsletterBlock
   }
 
   return (
-    <div className="ft-news">
+    <div className="ft-news" {...mark}>
       <div className="ft-news__text">
         <strong>{data.title}</strong>
         <span>{data.text}</span>

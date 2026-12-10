@@ -4,18 +4,20 @@ import type { CreditRequestBlock } from '../../blocks'
 import { CmsLink, actionClassName } from '../CmsLink'
 import { useCmsPageData } from '../CmsPageContext'
 import { CompactList } from './FeatureList'
+import { useSectionMark } from '../../editor/context'
 
 /**
  * Solicitud de línea de crédito. El formulario sigue siendo de muestra (no se
  * envía a ningún servicio), igual que hoy. Al enviarlo, la confirmación ocupa
  * la página completa, como antes.
  */
-export default function CreditRequestSection({ data }: { data: CreditRequestBlock }) {
+export default function CreditRequestSection({ data, sectionId }: { data: CreditRequestBlock; sectionId?: string }) {
+  const mark = useSectionMark(sectionId)
   const { replacePage } = useCmsPageData()
   const [sent, setSent] = useState(false)
 
   const success = (
-    <div className="container confirm">
+    <div className="container confirm" {...mark}>
       <div className="confirm__check"><Icon name="check" /></div>
       <h1>{data.success.title}</h1>
       <p>{data.success.text}</p>
@@ -34,7 +36,7 @@ export default function CreditRequestSection({ data }: { data: CreditRequestBloc
   }
 
   return (
-    <div className="container cat-layout">
+    <div className="container cat-layout" {...mark}>
       <aside className="filters">
         <h3>{data.benefitsTitle}</h3>
         <CompactList items={data.benefits} />

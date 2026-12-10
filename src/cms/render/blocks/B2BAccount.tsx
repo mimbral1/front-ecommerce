@@ -3,14 +3,16 @@ import Icon from '@/components/Icon'
 import { useApp } from '@/context/AppContext'
 import { formatCLP, formatRut } from '@/utils/format'
 import type { B2BAccountBlock } from '../../blocks'
+import { useSectionMark } from '../../editor/context'
 
 /** Resumen de la cuenta empresa (sólo empresa con sesión y línea de crédito). */
-export default function B2BAccountSection({ data }: { data: B2BAccountBlock }) {
+export default function B2BAccountSection({ data, sectionId }: { data: B2BAccountBlock; sectionId?: string }) {
+  const mark = useSectionMark(sectionId)
   const { customer } = useApp()
   if (!customer || customer.type !== 'b2b' || !customer.creditLine) return null
 
   return (
-    <section className="account-dash">
+    <section className="account-dash" {...mark}>
       {data.title && <h2 className="section-title">{data.title}</h2>}
       <div className="dashgrid">
         <div className="dashcard">

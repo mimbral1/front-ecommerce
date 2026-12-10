@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import Icon from '@/components/Icon'
 import type { FooterColumnsBlock } from '@/cms/blocks'
 import { CmsLink } from '@/cms/render/CmsLink'
+import { useSectionMark } from '@/cms/editor/context'
 
 type Col = FooterColumnsBlock['columns'][number]
 
@@ -22,7 +23,8 @@ function Column({ col, openByDefault }: { col: Col; openByDefault: boolean }) {
 }
 
 /** Grilla de columnas en desktop / acordeones en mobile (bloque `footer-columns`). */
-export default function FooterLinksGrid({ data }: { data: FooterColumnsBlock }) {
+export default function FooterLinksGrid({ data, sectionId }: { data: FooterColumnsBlock; sectionId?: string }) {
+  const mark = useSectionMark(sectionId)
   // En desktop las columnas van siempre abiertas; en mobile colapsan.
   const [desktop, setDesktop] = useState(true)
   useEffect(() => {
@@ -34,7 +36,7 @@ export default function FooterLinksGrid({ data }: { data: FooterColumnsBlock }) 
   }, [])
 
   return (
-    <nav className={`ft-cols ${desktop ? 'is-desktop' : ''}`} aria-label="Enlaces del pie de página">
+    <nav className={`ft-cols ${desktop ? 'is-desktop' : ''}`} aria-label="Enlaces del pie de página" {...mark}>
       {data.columns.map((c) => <Column key={c.title} col={c} openByDefault={desktop} />)}
     </nav>
   )

@@ -8,7 +8,8 @@ import SearchBar from './SearchBar'
 import DeliveryPicker from './DeliveryPicker'
 import PriceViewToggle from './PriceViewToggle'
 import Icon from './Icon'
-import { useSiteBlock } from '@/cms/render/SiteSettingsContext'
+import { useSiteSection } from '@/cms/render/SiteSettingsContext'
+import { useSectionMark } from '@/cms/editor/context'
 import { useVisibility } from '@/cms/render/useVisibility'
 import { CmsLink, iconName } from '@/cms/render/CmsLink'
 import { resolveHref } from '@/cms/render/href'
@@ -56,9 +57,16 @@ export default function Header() {
 
   const activeCat = roots.find((c) => c.id === megaCat) ?? roots[0]
   // Textos y enlaces del encabezado: bloques de la página /_sitio del CMS.
-  const topBar = useSiteBlock('top-bar')
-  const assist = useSiteBlock('assist-bar')
-  const catNav = useSiteBlock('cat-nav')
+  const topBarSection = useSiteSection('top-bar')
+  const assistSection = useSiteSection('assist-bar')
+  const catNavSection = useSiteSection('cat-nav')
+  const topBar = topBarSection?.data
+  const assist = assistSection?.data
+  const catNav = catNavSection?.data
+  // Marcas del editor visual del CMS (sólo en modo editor).
+  const topBarMark = useSectionMark(topBarSection?.id)
+  const assistMark = useSectionMark(assistSection?.id)
+  const catNavMark = useSectionMark(catNavSection?.id)
   const { items: visibleItems } = useVisibility()
   const assistanceItems = visibleItems(assist?.items)
   const mobCategory = roots.find((c) => c.id === mobCat)
@@ -87,7 +95,7 @@ export default function Header() {
           </div>
         </div>
       )}
-      <div className="header__top">
+      <div className="header__top" {...topBarMark}>
         <div className="header__top-inner">
           {topBar?.links.map((l) => (
             <CmsLink key={`${l.label}-${l.href}`} href={l.href} className={l.alignEnd ? 'header__top-help' : undefined}>
@@ -193,7 +201,7 @@ export default function Header() {
 
       {/* En la ficha queda sólo el encabezado con el buscador: sin accesos rápidos ni barra de categorías. */}
       {!isProduct && (assist || mode === 'b2b') && (
-      <div className="assistbar" aria-label="Accesos rápidos de compra">
+      <div className="assistbar" aria-label="Accesos rápidos de compra" {...assistMark}>
         <div className="assistbar__inner">
           {assist && <span className="assistbar__mode">{assist.label}</span>}
           {assistanceItems.map((item) => (
@@ -207,7 +215,7 @@ export default function Header() {
       )}
 
       {!isProduct && catNav && (
-      <nav className="catnav" aria-label="Categorías">
+      <nav className="catnav" aria-label="Categorías" {...catNavMark}>
         <ul>
           {catNav.homeLabel && <li><NavLink to="/" end onClick={closeMenu}>{catNav.homeLabel}</NavLink></li>}
           {roots.slice(0, catNav.rootsLimit).map((c) => (
