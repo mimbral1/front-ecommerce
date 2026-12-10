@@ -91,8 +91,27 @@ function internalPath(url: string | null | undefined, fallback: string): string 
 
 const HERO_FALLBACK_BG = 'linear-gradient(120deg,#16253f,#284270)'
 
-/** Banner del CMS → slide del carrusel de la home. */
+/**
+ * Imagen de Cloudinary en el formato y calidad que mejor acepte el navegador
+ * (`f_auto,q_auto`): un banner de 2000 px baja de ~400 KB a ~150 KB. Una URL
+ * que no es de Cloudinary se usa tal cual.
+ */
+function optimizedImage(url: string | null | undefined): string | undefined {
+  if (!url) return undefined
+  const mark = '/image/upload/'
+  const i = url.indexOf(mark)
+  if (!url.startsWith('https://res.cloudinary.com/') || i < 0) return url
+  const cut = i + mark.length
+  return `${url.slice(0, cut)}f_auto,q_auto/${url.slice(cut)}`
+}
+
+/**
+ * Banner del CMS → slide del carrusel de la home. Los banners de marketing son
+ * imágenes completas (texto, precios y botón vienen dentro de la imagen): el
+ * slide entero es el enlace. Sin imagen, cae al slide de texto.
+ */
 function bannerToSlide(b: BffBanner): Slide {
+  const imageUrl = optimizedImage(b.desktopImageUrl ?? b.mobileImageUrl)
   return {
     id: b.id,
     bg: HERO_FALLBACK_BG,
@@ -100,8 +119,9 @@ function bannerToSlide(b: BffBanner): Slide {
     title: b.altText ?? b.name,
     ctaLabel: 'Ver más',
     ctaTo: internalPath(b.targetUrl, '/ofertas'),
-    imageUrl: b.desktopImageUrl ?? b.mobileImageUrl ?? undefined,
+    imageUrl,
     imageAlt: b.altText ?? b.name,
+    fullImage: Boolean(imageUrl),
   }
 }
 
@@ -124,7 +144,7 @@ function heroDataToSlide(data: Record<string, unknown>): Slide | null {
 /**
  * Slides del carrusel a partir del contenido CMS publicado. Prioriza los
  * banners con placement de hero; suma el bloque hero de la página si existe.
- * Devuelve [] si el CMS no publicó nada usable (la home usa sus slides locales).
+ * Devuelve [] si el CMS no publicó nada usable (Personas queda sin hero; B2B usa sus slides).
  */
 export function cmsSlides(home: BffHome | null): Slide[] {
   if (!home) return []
@@ -134,7 +154,8 @@ export function cmsSlides(home: BffHome | null): Slide[] {
   const banners = [...home.banners]
     .filter((b) => (b.status ?? '').toUpperCase() !== 'INACTIVE')
     .filter((b) => !b.placement || /hero/i.test(b.placement))
-    .sort((a, b) => (a.priority ?? 0) - (b.priority ?? 0))
+    // Mayor prioridad primero, igual que el orden en que los entrega el CMS.
+    .sort((a, b) => (b.priority ?? 0) - (a.priority ?? 0))
   slides.push(...banners.map(bannerToSlide))
   return slides
 }

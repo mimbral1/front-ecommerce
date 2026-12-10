@@ -10,27 +10,6 @@ import B2BDashboard from '@/components/B2BDashboard'
 import HeroCarousel, { type Slide } from '@/components/HeroCarousel'
 import Icon, { type IconName } from '@/components/Icon'
 
-/**
- * Banners de campaña (imagen completa, texto incluido en la imagen). Mientras el
- * CMS no publique banners de hero, la home de Personas muestra estos. Los
- * enlaces son búsquedas del tema de cada banner (provisorios).
- */
-const banner = (id: string, file: string, alt: string, to: string): Slide => ({
-  id, bg: '#111', eyebrow: '', title: alt, ctaLabel: 'Ver productos', ctaTo: to,
-  imageUrl: `/banners/${file}`, imageAlt: alt, fullImage: true,
-})
-
-const b2cBanners: Slide[] = [
-  banner('bn-camping', 'black-camping.jpg', 'Black Friday: ¿vamos de camping este verano?', '/buscar?q=camping'),
-  banner('bn-pisos', 'black-pisos.webp', 'Black Friday: pisos que transforman tu espacio', '/buscar?q=piso'),
-  banner('bn-jardin', 'black-jardin.jpg', 'Black Friday: manos a la obra en tu jardín', '/buscar?q=jardin'),
-  banner('bn-construccion', 'black-construccion.jpg', 'Black Friday: todo para tu construcción está en Mimbral', '/buscar?q=construccion'),
-  banner('bn-piscina-pintura', 'black-piscina-pintura.jpg', 'Black Friday: dale vida nueva a tu piscina', '/buscar?q=pintura%20piscina'),
-  banner('bn-navidad', 'black-navidad.jpg', 'Black Friday: todo para una Navidad inolvidable, hasta 60% de descuento', '/buscar?q=navidad'),
-  banner('bn-terraza', 'black-terraza.jpg', 'Black Friday: descuentos imperdibles en terraza', '/buscar?q=terraza'),
-  banner('bn-piscinas', 'black-piscinas.jpg', 'Black Friday: disfruta tu nueva piscina', '/buscar?q=piscina'),
-]
-
 const b2bSlides: Slide[] = [
   { id: 'b1', bg: 'linear-gradient(120deg,#244c27,#45914b)', eyebrow: 'Mimbral Empresas', title: 'Precios mayoristas para tu obra o negocio', ctaLabel: 'Ir al Portal Empresas', ctaTo: '/empresas' },
   { id: 'b2', bg: 'linear-gradient(120deg,#16253f,#284270)', eyebrow: 'Compra ahora, paga después', title: 'Línea de crédito para tu empresa', ctaLabel: 'Solicitar crédito', ctaTo: '/empresas/credito' },
@@ -128,8 +107,13 @@ export default function HomePage({ initialHome }: { initialHome?: import('@/api/
 
   return (
     <div className="home">
-      {/* Hero: contenido publicado en el CMS si existe; maqueta local si no. */}
-      <HeroCarousel slides={heroSlides.length ? heroSlides : mode === 'b2b' ? b2bSlides : b2cBanners} />
+      {/* Hero: banners publicados en el CMS (imágenes en Cloudinary). Personas
+          no tiene banners en el código: sin banners publicados no hay hero. */}
+      {heroSlides.length ? (
+        <HeroCarousel slides={heroSlides} />
+      ) : mode === 'b2b' ? (
+        <HeroCarousel slides={b2bSlides} />
+      ) : null}
 
       <section className="quickstart" aria-labelledby="quickstart-title">
         <div className="row__head">
