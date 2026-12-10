@@ -1,0 +1,64 @@
+{
+  "slug": "/legal/privacidad",
+  "title": "Política de privacidad",
+  "pageType": "INSTITUTIONAL",
+  "sections": [
+    {
+      "id": "legal-privacidad-cabecera",
+      "type": "page-hero",
+      "zone": "MAIN",
+      "position": 1,
+      "data": {
+        "eyebrow": "Información legal",
+        "title": "Política de privacidad",
+        "crumb": "Privacidad"
+      }
+    },
+    {
+      "id": "legal-privacidad-documento",
+      "type": "legal-doc",
+      "zone": "MAIN",
+      "position": 2,
+      "data": {
+        "navTitle": "Documentos",
+        "nav": [
+          {
+            "label": "Términos y condiciones",
+            "href": "/legal/terminos"
+          },
+          {
+            "label": "Privacidad",
+            "href": "/legal/privacidad"
+          },
+          {
+            "label": "Políticas de despacho",
+            "href": "/legal/despacho"
+          },
+          {
+            "label": "Cambios y devoluciones",
+            "href": "/legal/devoluciones"
+          }
+        ],
+        "updatedLabel": "Última actualización: Enero 2026",
+        "sections": [
+          {
+            "heading": "1. Datos que recopilamos",
+            "body": "Recopilamos los datos que nos entregas al crear tu cuenta, comprar o contactarnos: nombre, correo, teléfono, direcciones de despacho y datos de facturación."
+          },
+          {
+            "heading": "2. Uso de la información",
+            "body": "Usamos tus datos para procesar pedidos, brindar soporte, mejorar tu experiencia y, si lo autorizas, enviarte novedades y ofertas."
+          },
+          {
+            "heading": "3. Tus derechos",
+            "body": "Puedes acceder, rectificar o eliminar tus datos escribiendo a privacidad@mimbral.cl. También puedes darte de baja de nuestras comunicaciones cuando quieras."
+          },
+          {
+            "heading": "4. Seguridad",
+            "body": "Aplicamos medidas técnicas y organizativas para proteger tu información. Los pagos se procesan mediante pasarelas seguras certificadas."
+          }
+        ]
+      }
+    }
+  ]
+}

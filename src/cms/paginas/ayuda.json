@@ -1,0 +1,134 @@
+{
+  "slug": "/ayuda",
+  "title": "Centro de ayuda",
+  "pageType": "STATIC",
+  "sections": [
+    {
+      "id": "ayuda-cabecera",
+      "type": "page-hero",
+      "zone": "MAIN",
+      "position": 1,
+      "data": {
+        "eyebrow": "Centro de ayuda",
+        "title": "¿En qué te podemos ayudar?",
+        "subtitle": "Resuelve tus dudas frecuentes o contáctanos directamente."
+      }
+    },
+    {
+      "id": "ayuda-temas",
+      "type": "link-cards",
+      "zone": "MAIN",
+      "position": 2,
+      "data": {
+        "title": "Temas de ayuda",
+        "variant": "chip",
+        "items": [
+          {
+            "icon": "truck",
+            "title": "Despachos",
+            "href": "/ayuda#despachos"
+          },
+          {
+            "icon": "store",
+            "title": "Retiro en tienda",
+            "href": "/ayuda#retiro"
+          },
+          {
+            "icon": "card",
+            "title": "Medios de pago",
+            "href": "/ayuda#pagos"
+          },
+          {
+            "icon": "return",
+            "title": "Cambios y devoluciones",
+            "href": "/ayuda#devoluciones"
+          },
+          {
+            "icon": "building",
+            "title": "Empresas",
+            "href": "/ayuda#empresas"
+          },
+          {
+            "icon": "doc",
+            "title": "Cotizaciones",
+            "href": "/ayuda#cotizacion"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ayuda-preguntas",
+      "type": "faq",
+      "zone": "MAIN",
+      "position": 3,
+      "data": {
+        "items": [
+          {
+            "id": "despachos",
+            "question": "¿Cuánto demora el despacho?",
+            "answer": "Los despachos a domicilio demoran entre 24 y 72 horas hábiles según la comuna. En el checkout verás la fecha estimada antes de pagar."
+          },
+          {
+            "id": "retiro",
+            "question": "¿Puedo retirar en tienda?",
+            "answer": "Sí. Al comprar elige \"Retiro en tienda\" y selecciona la sucursal. Te avisamos por correo cuando tu pedido esté listo, generalmente el mismo día."
+          },
+          {
+            "id": "empresas",
+            "question": "¿Cómo funcionan los precios para empresas?",
+            "answer": "Activando el modo Empresas verás precios netos (sin IVA), descuentos por volumen y la opción de generar cotizaciones. Con una cuenta empresa aprobada accedes además a línea de crédito."
+          },
+          {
+            "id": "pagos",
+            "question": "¿Qué medios de pago aceptan?",
+            "answer": "Tarjetas de crédito y débito, transferencia bancaria y, para empresas con cuenta aprobada, línea de crédito Mimbral con facturación a 30, 60 o 90 días."
+          },
+          {
+            "id": "devoluciones",
+            "question": "¿Cuál es la política de cambios y devoluciones?",
+            "answer": "Tienes 30 días para cambios o devoluciones de productos sin uso y con su embalaje original. Algunos productos a pedido o cortados a medida no admiten devolución."
+          },
+          {
+            "id": "cotizacion",
+            "question": "¿Cómo solicito una cotización formal?",
+            "answer": "Agrega productos a tu lista y entra a \"Solicitar cotización\". Completas tus datos y un ejecutivo te envía la cotización con condiciones comerciales."
+          }
+        ],
+        "contact": {
+          "title": "¿No encuentras tu respuesta?",
+          "lines": [
+            {
+              "icon": "phone",
+              "text": "Mesa central: **600 600 0000**"
+            },
+            {
+              "icon": "mail",
+              "text": "contacto@mimbral.cl"
+            },
+            {
+              "icon": "headset",
+              "text": "Chat en línea: Lun a Dom, 09:00 – 21:00"
+            }
+          ],
+          "actions": [
+            {
+              "label": "Escribir a Contacto",
+              "href": "/contacto",
+              "style": "primary"
+            },
+            {
+              "label": "Seguir mi pedido",
+              "href": "/seguimiento",
+              "style": "ghost"
+            },
+            {
+              "label": "Ver tiendas",
+              "href": "/tiendas",
+              "style": "ghost"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,92 @@
+{
+  "slug": "/trabaja-con-nosotros",
+  "title": "Trabaja con nosotros",
+  "pageType": "STATIC",
+  "sections": [
+    {
+      "id": "trabaja-cabecera",
+      "type": "page-hero",
+      "zone": "MAIN",
+      "position": 1,
+      "data": {
+        "eyebrow": "Trabaja con nosotros",
+        "title": "Construye tu carrera en Mimbral",
+        "subtitle": "Buscamos personas con ganas de aprender y entregar la mejor atención a quienes construyen y mejoran su hogar."
+      }
+    },
+    {
+      "id": "trabaja-por-que",
+      "type": "feature-list",
+      "zone": "MAIN",
+      "position": 2,
+      "data": {
+        "title": "Por qué trabajar con nosotros",
+        "variant": "values",
+        "items": [
+          {
+            "icon": "trend",
+            "title": "Crecimiento real",
+            "text": "Planes de carrera y capacitación continua en todas las áreas."
+          },
+          {
+            "icon": "handshake",
+            "title": "Buen ambiente",
+            "text": "Equipos cercanos que se apoyan y celebran los logros juntos."
+          },
+          {
+            "icon": "shield",
+            "title": "Estabilidad",
+            "text": "Somos una empresa sólida con presencia nacional y en crecimiento."
+          },
+          {
+            "icon": "heart",
+            "title": "Beneficios",
+            "text": "Convenios, descuentos de colaborador y bienestar para tu familia."
+          }
+        ]
+      }
+    },
+    {
+      "id": "trabaja-vacantes",
+      "type": "job-list",
+      "zone": "MAIN",
+      "position": 3,
+      "data": {
+        "title": "Vacantes abiertas",
+        "items": [
+          {
+            "title": "Vendedor(a) integral de tienda",
+            "area": "Retail",
+            "place": "La Florida, RM"
+          },
+          {
+            "title": "Asesor(a) Patio Constructor",
+            "area": "Retail",
+            "place": "Concepción"
+          },
+          {
+            "title": "Ejecutivo(a) de cuentas Empresas",
+            "area": "Comercial B2B",
+            "place": "Santiago Centro"
+          },
+          {
+            "title": "Analista de logística",
+            "area": "Cadena de suministro",
+            "place": "CD Santiago"
+          },
+          {
+            "title": "Desarrollador(a) Frontend",
+            "area": "Tecnología",
+            "place": "Híbrido · Santiago"
+          }
+        ],
+        "action": {
+          "label": "Postular",
+          "href": "/contacto?asunto=Consulta general",
+          "style": "ghost"
+        },
+        "note": "¿No ves tu cargo? Envíanos tu CV a [personas@mimbral.cl](mailto:personas@mimbral.cl) y te tendremos presente."
+      }
+    }
+  ]
+}

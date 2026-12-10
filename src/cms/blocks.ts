@@ -42,6 +42,7 @@ export interface IconItem extends Visible {
 }
 
 export interface LinkCardItem extends IconItem {
+  /** Vacío = tarjeta sin enlace (botón), como «Escáner» en «En tienda». */
   href: string
   ctaLabel?: string
   anchorId?: string
@@ -79,6 +80,7 @@ export interface HeroCarouselBlock {
 }
 
 export interface LinkCardsBlock {
+  /** En la variante `chip` no se dibuja: es el nombre accesible (aria-label). */
   title?: string
   subtitle?: string
   variant: 'quickstart' | 'project' | 'tool' | 'service' | 'chip' | 'quick'
@@ -93,6 +95,8 @@ export interface FeatureListBlock {
    *  pequeños en fila. */
   variant: 'perks' | 'values' | 'features' | 'compact' | 'steps' | 'services'
   items: IconItem[]
+  /** Nombre accesible cuando el bloque no lleva título visible (pasos de Empresas). */
+  ariaLabel?: string
 }
 
 export interface StatsBlock {
@@ -160,6 +164,8 @@ export interface CategoryGridBlock {
 }
 
 export interface ProductShelfBlock {
+  /** Con `layout: 'grid'` no se dibuja (la cabecera de la página hace de título).
+   *  Con `source: 'cms'` es el título de las vitrinas que no traen uno. */
   title: string
   more?: ActionLink
   /** offers = con descuento; featured = destacados; best-sellers = más
@@ -172,8 +178,12 @@ export interface ProductShelfBlock {
   countLabel?: string
   emptyText?: string
   emptyAction?: ActionLink
-  /** Nota al pie (p. ej. precios referenciales para invitados). */
+  /** Nota al pie (p. ej. precios referenciales para invitados). `{fuente}` se
+   *  reemplaza por «en línea» o «referenciales» según de dónde vengan los precios. */
   footnote?: { text: string } & Visible
+  /** Respaldo de la portada: sólo se muestra si marketing NO armó vitrinas en
+   *  el CMS (las vitrinas `source: 'cms'` mandan sobre estas filas). */
+  fallbackForCms?: boolean
 }
 
 export interface BannerStripBlock {
@@ -209,6 +219,9 @@ export interface GiftCardBlock {
 export interface InStoreBlock {
   services: IconItem[]
   servicesTitle: string
+  /** Accesos rápidos bajo la cabecera de la tienda (entre la tienda elegida y
+   *  los servicios). `big` = tarjeta grande; `href` vacío = botón sin enlace. */
+  quick?: LinkCardItem[]
 }
 
 export interface B2BAccountBlock {
@@ -225,7 +238,8 @@ export interface PatioBannerBlock {
 // ------------------------------------------------- encabezado y pie (/_sitio)
 
 export interface TopBarBlock {
-  links: Array<{ icon: string; label: string; href: string }>
+  /** `alignEnd`: este enlace (y los que siguen) van a la derecha de la barra. */
+  links: Array<{ icon: string; label: string; href: string; alignEnd?: boolean }>
 }
 
 export interface AssistBarBlock {
@@ -234,6 +248,8 @@ export interface AssistBarBlock {
 }
 
 export interface CatNavBlock {
+  /** Texto del primer enlace (a la portada); sin él, no se muestra. */
+  homeLabel?: string
   /** Cuántas categorías raíz se muestran en la barra. */
   rootsLimit: number
   extraLinks: Array<{ label: string; href: string; tone?: 'hot' | 'b2b' }>

@@ -1,0 +1,64 @@
+{
+  "slug": "/legal/despacho",
+  "title": "Políticas de despacho",
+  "pageType": "INSTITUTIONAL",
+  "sections": [
+    {
+      "id": "legal-despacho-cabecera",
+      "type": "page-hero",
+      "zone": "MAIN",
+      "position": 1,
+      "data": {
+        "eyebrow": "Información legal",
+        "title": "Políticas de despacho",
+        "crumb": "Políticas de despacho"
+      }
+    },
+    {
+      "id": "legal-despacho-documento",
+      "type": "legal-doc",
+      "zone": "MAIN",
+      "position": 2,
+      "data": {
+        "navTitle": "Documentos",
+        "nav": [
+          {
+            "label": "Términos y condiciones",
+            "href": "/legal/terminos"
+          },
+          {
+            "label": "Privacidad",
+            "href": "/legal/privacidad"
+          },
+          {
+            "label": "Políticas de despacho",
+            "href": "/legal/despacho"
+          },
+          {
+            "label": "Cambios y devoluciones",
+            "href": "/legal/devoluciones"
+          }
+        ],
+        "updatedLabel": "Última actualización: Enero 2026",
+        "sections": [
+          {
+            "heading": "1. Cobertura",
+            "body": "Despachamos a todo Chile mediante logística propia y couriers asociados. La disponibilidad y el costo se calculan según tu comuna en el checkout."
+          },
+          {
+            "heading": "2. Plazos",
+            "body": "Los despachos a domicilio demoran entre 24 y 72 horas hábiles. Los productos voluminosos (obra gruesa) pueden requerir coordinación especial de entrega en faena."
+          },
+          {
+            "heading": "3. Retiro en tienda",
+            "body": "Puedes retirar sin costo en la sucursal que elijas. Te avisamos por correo cuando el pedido esté listo, generalmente el mismo día."
+          },
+          {
+            "heading": "4. Recepción",
+            "body": "Revisa tu pedido al recibirlo. Si algo llega dañado o incompleto, repórtalo dentro de 48 horas para gestionar la solución."
+          }
+        ]
+      }
+    }
+  ]
+}

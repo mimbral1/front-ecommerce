@@ -1,0 +1,450 @@
+{
+  "slug": "/_sitio",
+  "title": "Encabezado y pie del sitio",
+  "pageType": "INSTITUTIONAL",
+  "sections": [
+    {
+      "id": "sitio-barra-superior",
+      "type": "top-bar",
+      "zone": "HEADER",
+      "position": 1,
+      "data": {
+        "links": [
+          {
+            "icon": "clock",
+            "label": "Horarios y Tiendas",
+            "href": "/tiendas"
+          },
+          {
+            "icon": "headset",
+            "label": "Venta empresas",
+            "href": "/empresas"
+          },
+          {
+            "icon": "truck",
+            "label": "Sigue tu pedido",
+            "href": "/seguimiento"
+          },
+          {
+            "icon": "phone",
+            "label": "600 600 0000",
+            "href": "/ayuda",
+            "alignEnd": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "sitio-accesos-personas",
+      "type": "assist-bar",
+      "zone": "HEADER",
+      "position": 2,
+      "data": {
+        "label": "Compra hogar",
+        "items": [
+          {
+            "icon": "truck",
+            "label": "Despacho y retiro",
+            "href": "/tiendas"
+          },
+          {
+            "icon": "return",
+            "label": "Cambios fáciles",
+            "href": "/ayuda"
+          },
+          {
+            "icon": "heart",
+            "label": "Favoritos y recompra",
+            "href": "/favoritos",
+            "visibility": {
+              "session": "customer"
+            }
+          },
+          {
+            "icon": "heart",
+            "label": "Favoritos y recompra",
+            "href": "/ingresar",
+            "visibility": {
+              "session": "guest"
+            }
+          }
+        ],
+        "visibility": {
+          "mode": "b2c"
+        }
+      }
+    },
+    {
+      "id": "sitio-accesos-empresas",
+      "type": "assist-bar",
+      "zone": "HEADER",
+      "position": 3,
+      "data": {
+        "label": "Modo empresa",
+        "items": [
+          {
+            "icon": "doc",
+            "label": "Cotización formal",
+            "href": "/cotizacion"
+          },
+          {
+            "icon": "list",
+            "label": "Recomprar listas",
+            "href": "/listas"
+          },
+          {
+            "icon": "wallet",
+            "label": "Ver crédito empresa",
+            "href": "/empresas/credito",
+            "visibility": {
+              "session": "customer"
+            }
+          },
+          {
+            "icon": "wallet",
+            "label": "Activar precios empresa",
+            "href": "/ingresar",
+            "visibility": {
+              "session": "guest"
+            }
+          }
+        ],
+        "visibility": {
+          "mode": "b2b"
+        }
+      }
+    },
+    {
+      "id": "sitio-categorias",
+      "type": "cat-nav",
+      "zone": "HEADER",
+      "position": 4,
+      "data": {
+        "homeLabel": "Inicio",
+        "rootsLimit": 5,
+        "extraLinks": [
+          {
+            "label": "Ofertas",
+            "href": "/ofertas",
+            "tone": "hot"
+          },
+          {
+            "label": "Inspiración",
+            "href": "/inspiracion"
+          },
+          {
+            "label": "Empresas",
+            "href": "/empresas",
+            "tone": "b2b"
+          }
+        ]
+      }
+    },
+    {
+      "id": "sitio-aviso-empresas",
+      "type": "mode-banner",
+      "zone": "HEADER",
+      "position": 5,
+      "data": {
+        "text": "Estás navegando en modo **Empresas**: precios netos, descuentos por volumen y cotización en línea.",
+        "visibility": {
+          "mode": "b2b"
+        }
+      }
+    },
+    {
+      "id": "sitio-patio-constructor",
+      "type": "patio-banner",
+      "zone": "FOOTER",
+      "position": 6,
+      "data": {
+        "eyebrow": "Patio Constructor",
+        "title": "Todo para tu obra en un solo lugar",
+        "text": "Materiales, maderas, cemento, fierro, gasfitería y pinturas, con despacho y retiro en tienda.",
+        "action": {
+          "label": "Conoce el Patio Constructor",
+          "href": "/tiendas",
+          "style": "primary"
+        }
+      }
+    },
+    {
+      "id": "sitio-pie-servicios",
+      "type": "footer-service-strip",
+      "zone": "FOOTER",
+      "position": 7,
+      "data": {
+        "items": [
+          {
+            "icon": "headset",
+            "title": "Centro de ayuda",
+            "text": "Resuelve dudas sobre compras, despachos y cambios",
+            "href": "/ayuda"
+          },
+          {
+            "icon": "truck",
+            "title": "Sigue tu pedido",
+            "text": "Consulta el estado de tu compra",
+            "href": "/seguimiento"
+          },
+          {
+            "icon": "store",
+            "title": "Tiendas Mimbral",
+            "text": "Encuentra horarios y direcciones",
+            "href": "/tiendas"
+          },
+          {
+            "icon": "building",
+            "title": "Empresas B2B",
+            "text": "Cotizaciones, crédito y grandes obras",
+            "href": "/empresas"
+          }
+        ]
+      }
+    },
+    {
+      "id": "sitio-pie-novedades",
+      "type": "footer-newsletter",
+      "zone": "FOOTER",
+      "position": 8,
+      "data": {
+        "title": "Recibe ofertas y novedades",
+        "text": "Promociones, herramientas y materiales para tus proyectos.",
+        "buttonLabel": "Suscribirme",
+        "successText": "¡Listo! Te suscribiste correctamente."
+      }
+    },
+    {
+      "id": "sitio-pie-columnas",
+      "type": "footer-columns",
+      "zone": "FOOTER",
+      "position": 9,
+      "data": {
+        "columns": [
+          {
+            "title": "Servicio al cliente",
+            "links": [
+              {
+                "label": "Centro de ayuda",
+                "href": "/ayuda"
+              },
+              {
+                "label": "Cambios y devoluciones",
+                "href": "/ayuda#devoluciones"
+              },
+              {
+                "label": "Despachos",
+                "href": "/ayuda#despachos"
+              },
+              {
+                "label": "Seguimiento de pedido",
+                "href": "/seguimiento"
+              },
+              {
+                "label": "Medios de pago",
+                "href": "/ayuda#pagos"
+              },
+              {
+                "label": "Contacto",
+                "href": "/contacto"
+              }
+            ]
+          },
+          {
+            "title": "Comprar",
+            "links": [
+              {
+                "label": "Categorías",
+                "href": "/categorias"
+              },
+              {
+                "label": "Ofertas",
+                "href": "/ofertas"
+              },
+              {
+                "label": "Ideas y proyectos",
+                "href": "/inspiracion"
+              },
+              {
+                "label": "Mis favoritos",
+                "href": "/favoritos"
+              },
+              {
+                "label": "Mis listas",
+                "href": "/listas"
+              },
+              {
+                "label": "Gift cards",
+                "href": "/gift-cards"
+              }
+            ]
+          },
+          {
+            "title": "Empresas B2B",
+            "links": [
+              {
+                "label": "Portal Empresas",
+                "href": "/empresas"
+              },
+              {
+                "label": "Solicitar cotización",
+                "href": "/cotizacion"
+              },
+              {
+                "label": "Línea de crédito Mimbral",
+                "href": "/empresas/credito"
+              },
+              {
+                "label": "Licitaciones y grandes obras",
+                "href": "/cotizacion"
+              },
+              {
+                "label": "Convenios empresa",
+                "href": "/empresas"
+              },
+              {
+                "label": "Atención empresas",
+                "href": "/contacto?asunto=Atención empresas"
+              }
+            ]
+          },
+          {
+            "title": "Tiendas y servicios",
+            "links": [
+              {
+                "label": "Ver tiendas",
+                "href": "/tiendas"
+              },
+              {
+                "label": "Patio Constructor",
+                "href": "/servicios#patio"
+              },
+              {
+                "label": "Retiro en tienda",
+                "href": "/en-tienda"
+              },
+              {
+                "label": "Despacho a domicilio",
+                "href": "/servicios#despacho"
+              },
+              {
+                "label": "Arriendo de herramientas",
+                "href": "/servicios#arriendo"
+              },
+              {
+                "label": "Corte y dimensionado",
+                "href": "/servicios#corte"
+              }
+            ]
+          },
+          {
+            "title": "Mimbral",
+            "links": [
+              {
+                "label": "Sobre nosotros",
+                "href": "/nosotros"
+              },
+              {
+                "label": "Trabaja con nosotros",
+                "href": "/trabaja-con-nosotros"
+              },
+              {
+                "label": "Proveedores",
+                "href": "/nosotros#proveedores"
+              },
+              {
+                "label": "Sustentabilidad",
+                "href": "/nosotros#sustentabilidad"
+              },
+              {
+                "label": "Ideas y proyectos",
+                "href": "/inspiracion"
+              },
+              {
+                "label": "Contacto corporativo",
+                "href": "/contacto?asunto=Consulta general"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "sitio-pie-marca",
+      "type": "footer-brand",
+      "zone": "FOOTER",
+      "position": 10,
+      "data": {
+        "tagline": "Construye y mejora tu hogar",
+        "social": [
+          {
+            "icon": "sparkle",
+            "label": "Instagram",
+            "href": "https://instagram.com"
+          },
+          {
+            "icon": "users",
+            "label": "Facebook",
+            "href": "https://facebook.com"
+          },
+          {
+            "icon": "whatsapp",
+            "label": "WhatsApp",
+            "href": "https://wa.me/56600600000"
+          },
+          {
+            "icon": "bolt",
+            "label": "YouTube",
+            "href": "https://youtube.com"
+          }
+        ],
+        "paymentsLabel": "Medios de pago",
+        "payments": [
+          "Webpay",
+          "Tarjetas",
+          "Transferencia",
+          "Crédito B2B"
+        ]
+      }
+    },
+    {
+      "id": "sitio-pie-legal",
+      "type": "footer-legal",
+      "zone": "FOOTER",
+      "position": 11,
+      "data": {
+        "links": [
+          {
+            "label": "Términos y condiciones",
+            "href": "/legal/terminos"
+          },
+          {
+            "label": "Privacidad",
+            "href": "/legal/privacidad"
+          },
+          {
+            "label": "Políticas de despacho",
+            "href": "/legal/despacho"
+          },
+          {
+            "label": "Cambios y devoluciones",
+            "href": "/legal/devoluciones"
+          },
+          {
+            "label": "Tiendas",
+            "href": "/tiendas"
+          },
+          {
+            "label": "Libro de reclamos",
+            "href": "/contacto?asunto=Libro de reclamos"
+          },
+          {
+            "label": "Administración (CMS)",
+            "href": "/cms"
+          }
+        ],
+        "copyright": "© {year} Mimbral SpA · RUT 76.000.000-0 · Santiago de Chile"
+      }
+    }
+  ]
+}

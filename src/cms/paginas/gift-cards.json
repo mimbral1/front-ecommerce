@@ -1,0 +1,96 @@
+{
+  "slug": "/gift-cards",
+  "title": "Regala Mimbral",
+  "pageType": "STATIC",
+  "sections": [
+    {
+      "id": "gift-cards-cabecera",
+      "type": "page-hero",
+      "zone": "MAIN",
+      "position": 1,
+      "data": {
+        "eyebrow": "Gift Cards",
+        "title": "Regala Mimbral",
+        "subtitle": "La tarjeta perfecta para quienes disfrutan mejorar su hogar o avanzar en su proyecto."
+      }
+    },
+    {
+      "id": "gift-cards-compra",
+      "type": "gift-card",
+      "zone": "MAIN",
+      "position": 2,
+      "data": {
+        "amounts": [
+          10000,
+          20000,
+          30000,
+          50000,
+          100000
+        ],
+        "benefits": [
+          {
+            "icon": "clock",
+            "title": "Sin vencimiento",
+            "text": "Úsala cuando quieras, no expira nunca."
+          },
+          {
+            "icon": "store",
+            "title": "Online y en tienda",
+            "text": "Válida en todo el catálogo Mimbral."
+          },
+          {
+            "icon": "mail",
+            "title": "Envío inmediato",
+            "text": "Llega por correo el día que elijas."
+          }
+        ],
+        "formTitle": "Diseña tu Gift Card",
+        "legal": "Pago seguro · Sin vencimiento · Válida online y en tienda."
+      }
+    },
+    {
+      "id": "gift-cards-pasos",
+      "type": "feature-list",
+      "zone": "MAIN",
+      "position": 3,
+      "data": {
+        "title": "Cómo funciona",
+        "variant": "steps",
+        "items": [
+          {
+            "icon": "card",
+            "title": "Elige el monto",
+            "text": "Desde $10.000 o el valor que necesites."
+          },
+          {
+            "icon": "sparkle",
+            "title": "Personalízala",
+            "text": "Agrega nombre, mensaje y fecha de envío."
+          },
+          {
+            "icon": "cart",
+            "title": "Canjéala",
+            "text": "Se usa online y en tienda, sin complicaciones."
+          }
+        ]
+      }
+    },
+    {
+      "id": "gift-cards-empresas",
+      "type": "cta-band",
+      "zone": "MAIN",
+      "position": 4,
+      "data": {
+        "title": "¿Compras para tu empresa?",
+        "text": "Consulta por Gift Cards corporativas y convenios de incentivo para tus equipos.",
+        "actions": [
+          {
+            "label": "Contactar a Empresas",
+            "href": "/contacto?asunto=Atención empresas",
+            "style": "primary"
+          }
+        ]
+      }
+    }
+  ]
+}

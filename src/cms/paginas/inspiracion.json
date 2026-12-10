@@ -1,0 +1,71 @@
+{
+  "slug": "/inspiracion",
+  "title": "Inspiración para tu hogar",
+  "pageType": "STATIC",
+  "sections": [
+    {
+      "id": "inspiracion-cabecera",
+      "type": "page-hero",
+      "zone": "MAIN",
+      "position": 1,
+      "data": {
+        "eyebrow": "Ideas y proyectos",
+        "title": "Inspiración para tu hogar",
+        "subtitle": "Ambientes, guías y proyectos para inspirarte. Encuentra todo lo que necesitas para hacerlos realidad."
+      }
+    },
+    {
+      "id": "inspiracion-ideas",
+      "type": "promo-tiles",
+      "zone": "MAIN",
+      "position": 2,
+      "data": {
+        "variant": "inspo",
+        "items": [
+          {
+            "tag": "Baño",
+            "title": "Renueva tu baño en un fin de semana",
+            "linkLabel": "Ver productos →",
+            "href": "categoria:bano",
+            "background": "linear-gradient(150deg, #0b7da3, #075d79)"
+          },
+          {
+            "tag": "Iluminación",
+            "title": "Living luminoso con iluminación LED",
+            "linkLabel": "Ver productos →",
+            "href": "categoria:decoracion",
+            "background": "linear-gradient(150deg, #6b4fa0, #4a3578)"
+          },
+          {
+            "tag": "Jardín",
+            "title": "Terraza lista para el verano",
+            "linkLabel": "Ver productos →",
+            "href": "categoria:jardin",
+            "background": "linear-gradient(150deg, #3f9d2f, #2c6f21)"
+          },
+          {
+            "tag": "Pisos",
+            "title": "Pisos flotantes que transforman",
+            "linkLabel": "Ver productos →",
+            "href": "categoria:pisos",
+            "background": "linear-gradient(150deg, #a9743f, #7c5026)"
+          },
+          {
+            "tag": "Cocina",
+            "title": "Cocina moderna y funcional",
+            "linkLabel": "Ver productos →",
+            "href": "categoria:cocina",
+            "background": "linear-gradient(150deg, #213663, #16253f)"
+          },
+          {
+            "tag": "Herramientas",
+            "title": "Equipa tu taller",
+            "linkLabel": "Ver productos →",
+            "href": "categoria:herramientas",
+            "background": "linear-gradient(150deg, #911d1d, #7a1d15)"
+          }
+        ]
+      }
+    }
+  ]
+}

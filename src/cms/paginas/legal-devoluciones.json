@@ -1,0 +1,64 @@
+{
+  "slug": "/legal/devoluciones",
+  "title": "Cambios y devoluciones",
+  "pageType": "INSTITUTIONAL",
+  "sections": [
+    {
+      "id": "legal-devoluciones-cabecera",
+      "type": "page-hero",
+      "zone": "MAIN",
+      "position": 1,
+      "data": {
+        "eyebrow": "Información legal",
+        "title": "Cambios y devoluciones",
+        "crumb": "Cambios y devoluciones"
+      }
+    },
+    {
+      "id": "legal-devoluciones-documento",
+      "type": "legal-doc",
+      "zone": "MAIN",
+      "position": 2,
+      "data": {
+        "navTitle": "Documentos",
+        "nav": [
+          {
+            "label": "Términos y condiciones",
+            "href": "/legal/terminos"
+          },
+          {
+            "label": "Privacidad",
+            "href": "/legal/privacidad"
+          },
+          {
+            "label": "Políticas de despacho",
+            "href": "/legal/despacho"
+          },
+          {
+            "label": "Cambios y devoluciones",
+            "href": "/legal/devoluciones"
+          }
+        ],
+        "updatedLabel": "Última actualización: Enero 2026",
+        "sections": [
+          {
+            "heading": "1. Plazo",
+            "body": "Tienes 30 días corridos desde la recepción para solicitar cambios o devoluciones de productos sin uso y con su embalaje original."
+          },
+          {
+            "heading": "2. Excepciones",
+            "body": "Algunos productos a pedido, cortados a medida o de higiene personal no admiten devolución, salvo falla de fábrica."
+          },
+          {
+            "heading": "3. Reembolsos",
+            "body": "El reembolso se realiza por el mismo medio de pago dentro de 10 días hábiles una vez recibido y revisado el producto."
+          },
+          {
+            "heading": "4. Garantía legal",
+            "body": "Se respeta la garantía legal de 6 meses ante fallas. Acércate con tu boleta o número de pedido a cualquier tienda o escríbenos."
+          }
+        ]
+      }
+    }
+  ]
+}

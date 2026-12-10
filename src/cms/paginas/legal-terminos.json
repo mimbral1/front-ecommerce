@@ -1,0 +1,64 @@
+{
+  "slug": "/legal/terminos",
+  "title": "Términos y condiciones",
+  "pageType": "INSTITUTIONAL",
+  "sections": [
+    {
+      "id": "legal-terminos-cabecera",
+      "type": "page-hero",
+      "zone": "MAIN",
+      "position": 1,
+      "data": {
+        "eyebrow": "Información legal",
+        "title": "Términos y condiciones",
+        "crumb": "Términos y condiciones"
+      }
+    },
+    {
+      "id": "legal-terminos-documento",
+      "type": "legal-doc",
+      "zone": "MAIN",
+      "position": 2,
+      "data": {
+        "navTitle": "Documentos",
+        "nav": [
+          {
+            "label": "Términos y condiciones",
+            "href": "/legal/terminos"
+          },
+          {
+            "label": "Privacidad",
+            "href": "/legal/privacidad"
+          },
+          {
+            "label": "Políticas de despacho",
+            "href": "/legal/despacho"
+          },
+          {
+            "label": "Cambios y devoluciones",
+            "href": "/legal/devoluciones"
+          }
+        ],
+        "updatedLabel": "Última actualización: Enero 2026",
+        "sections": [
+          {
+            "heading": "1. Aceptación",
+            "body": "Al usar el sitio y comprar en Mimbral aceptas estas condiciones. Te recomendamos leerlas antes de realizar cualquier pedido."
+          },
+          {
+            "heading": "2. Precios y disponibilidad",
+            "body": "Los precios se muestran en pesos chilenos e incluyen IVA para clientes personas. Están sujetos a stock disponible y pueden cambiar sin previo aviso."
+          },
+          {
+            "heading": "3. Compras",
+            "body": "Al confirmar una compra recibirás un correo con el detalle. Nos reservamos el derecho de anular pedidos con errores evidentes de precio o stock, devolviendo lo pagado."
+          },
+          {
+            "heading": "4. Cuentas empresa",
+            "body": "Las condiciones comerciales, descuentos por volumen y línea de crédito aplican solo a cuentas empresa aprobadas, según evaluación."
+          }
+        ]
+      }
+    }
+  ]
+}
