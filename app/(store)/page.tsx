@@ -2,12 +2,15 @@ import type { Metadata } from 'next'
 import { fetchHome } from '@/api/home.api'
 import type { BffHome } from '@/api/types'
 import { FALLBACK_METADATA, JsonLd, bffSeoToMetadata } from '@/lib/seo-next'
-import HomePage from '@/views/HomePage'
+import { getStorefrontPage } from '@/cms/storefront.server'
+import CmsHomeView from '@/cms/render/CmsHomeView'
 
 /**
  * Home (F2+F3): head SSR con el bloque `seo` del BFF y BODY server-rendered —
- * la vista se siembra con la misma página obtenida en el servidor, así el
- * HTML inicial trae el contenido real y la hidratación coincide.
+ * la portada se arma con los bloques de la página `/` del CMS y se siembra
+ * con la misma home del BFF obtenida en el servidor (banners, vitrinas y
+ * productos), así el HTML inicial trae el contenido real y la hidratación
+ * coincide. Se revalida cada 5 minutos porque también trae productos.
  */
 export const revalidate = 300
 
@@ -25,11 +28,11 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function Page() {
-  const home = await getHome()
+  const [home, page] = await Promise.all([getHome(), getStorefrontPage('/')])
   return (
     <>
       <JsonLd data={home?.seo?.structuredData} />
-      <HomePage initialHome={home} />
+      <CmsHomeView page={page} initialHome={home} />
     </>
   )
 }

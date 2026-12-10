@@ -7,7 +7,11 @@ import { useWishlist } from '@/context/WishlistContext'
 import SearchBar from './SearchBar'
 import DeliveryPicker from './DeliveryPicker'
 import PriceViewToggle from './PriceViewToggle'
-import Icon, { type IconName } from './Icon'
+import Icon from './Icon'
+import { useSiteBlock } from '@/cms/render/SiteSettingsContext'
+import { useVisibility } from '@/cms/render/useVisibility'
+import { CmsLink, iconName } from '@/cms/render/CmsLink'
+import { resolveHref } from '@/cms/render/href'
 
 /** Enlaces por grupo en el mega-menú antes del «Ver todo». */
 const MEGA_LINKS_PER_GROUP = 8
@@ -51,17 +55,12 @@ export default function Header() {
   }, [mega])
 
   const activeCat = roots.find((c) => c.id === megaCat) ?? roots[0]
-  const assistanceItems: { icon: IconName; text: string; to: string }[] = mode === 'b2b'
-    ? [
-      { icon: 'doc', text: 'Cotización formal', to: '/cotizacion' },
-      { icon: 'list', text: 'Recomprar listas', to: '/listas' },
-      { icon: 'wallet', text: customer ? 'Ver crédito empresa' : 'Activar precios empresa', to: customer ? '/empresas/credito' : '/ingresar' },
-    ]
-    : [
-      { icon: 'truck', text: 'Despacho y retiro', to: '/tiendas' },
-      { icon: 'return', text: 'Cambios fáciles', to: '/ayuda' },
-      { icon: 'heart', text: 'Favoritos y recompra', to: customer ? '/favoritos' : '/ingresar' },
-    ]
+  // Textos y enlaces del encabezado: bloques de la página /_sitio del CMS.
+  const topBar = useSiteBlock('top-bar')
+  const assist = useSiteBlock('assist-bar')
+  const catNav = useSiteBlock('cat-nav')
+  const { items: visibleItems } = useVisibility()
+  const assistanceItems = visibleItems(assist?.items)
   const mobCategory = roots.find((c) => c.id === mobCat)
   const mobSubcats = mobCategory?.children ?? []
 
@@ -90,10 +89,11 @@ export default function Header() {
       )}
       <div className="header__top">
         <div className="header__top-inner">
-          <Link to="/tiendas"><Icon name="clock" /> Horarios y Tiendas</Link>
-          <Link to="/empresas"><Icon name="headset" /> Venta empresas</Link>
-          <Link to="/seguimiento"><Icon name="truck" /> Sigue tu pedido</Link>
-          <Link to="/ayuda" className="header__top-help"><Icon name="phone" /> 600 600 0000</Link>
+          {topBar?.links.map((l) => (
+            <CmsLink key={`${l.label}-${l.href}`} href={l.href} className={l.alignEnd ? 'header__top-help' : undefined}>
+              <Icon name={iconName(l.icon)} /> {l.label}
+            </CmsLink>
+          ))}
           <DeliveryPicker variant="top" />
         </div>
       </div>
@@ -192,30 +192,34 @@ export default function Header() {
       </div>
 
       {/* En la ficha queda sólo el encabezado con el buscador: sin accesos rápidos ni barra de categorías. */}
-      {!isProduct && (
+      {!isProduct && (assist || mode === 'b2b') && (
       <div className="assistbar" aria-label="Accesos rápidos de compra">
         <div className="assistbar__inner">
-          <span className="assistbar__mode">{mode === 'b2b' ? 'Modo empresa' : 'Compra hogar'}</span>
+          {assist && <span className="assistbar__mode">{assist.label}</span>}
           {assistanceItems.map((item) => (
-            <Link key={item.text} to={item.to} className="assistbar__item">
-              <Icon name={item.icon} /> {item.text}
-            </Link>
+            <CmsLink key={`${item.label}-${item.href}`} href={item.href} className="assistbar__item">
+              <Icon name={iconName(item.icon)} /> {item.label}
+            </CmsLink>
           ))}
           {mode === 'b2b' && <PriceViewToggle className="assistbar__pv" />}
         </div>
       </div>
       )}
 
-      {!isProduct && (
+      {!isProduct && catNav && (
       <nav className="catnav" aria-label="Categorías">
         <ul>
-          <li><NavLink to="/" end onClick={closeMenu}>Inicio</NavLink></li>
-          {roots.slice(0, 5).map((c) => (
+          {catNav.homeLabel && <li><NavLink to="/" end onClick={closeMenu}>{catNav.homeLabel}</NavLink></li>}
+          {roots.slice(0, catNav.rootsLimit).map((c) => (
             <li key={c.id}><NavLink to={c.href} onClick={closeMenu}>{c.name}</NavLink></li>
           ))}
-          <li><NavLink to="/ofertas" className="catnav__hot" onClick={closeMenu}>Ofertas</NavLink></li>
-          <li><NavLink to="/inspiracion" onClick={closeMenu}>Inspiración</NavLink></li>
-          <li className="catnav__b2b"><NavLink to="/empresas" onClick={closeMenu}>Empresas</NavLink></li>
+          {catNav.extraLinks.map((l) => (
+            <li key={`${l.label}-${l.href}`} className={l.tone === 'b2b' ? 'catnav__b2b' : undefined}>
+              <NavLink to={resolveHref(l.href, roots)} className={l.tone === 'hot' ? 'catnav__hot' : undefined} onClick={closeMenu}>
+                {l.label}
+              </NavLink>
+            </li>
+          ))}
         </ul>
       </nav>
       )}

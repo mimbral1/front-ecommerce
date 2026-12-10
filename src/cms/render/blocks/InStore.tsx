@@ -1,11 +1,12 @@
-'use client'
-
 import { useMemo, useState } from 'react'
-import { Link } from '@/nav'
-import Icon, { type IconName } from '@/components/Icon'
+import Icon from '@/components/Icon'
+import type { InStoreBlock } from '../../blocks'
+import { QuickCards } from './LinkCards'
+import { ServicesGrid } from './FeatureList'
 
 type Store = { id: string; name: string; addr: string; comuna: string; open: boolean; hours: string }
 
+/** Tiendas (siguen en código, como hoy). */
 const STORES: Store[] = [
   { id: 's1', name: 'Mimbral Santiago Centro', addr: "Av. L. B. O'Higgins 1234, Santiago", comuna: 'Santiago', open: true, hours: '08:30 a 20:30 horas' },
   { id: 's2', name: 'Mimbral Providencia', addr: 'Av. Providencia 2120, Providencia', comuna: 'Providencia', open: true, hours: '09:00 a 21:00 horas' },
@@ -21,30 +22,8 @@ const STORES: Store[] = [
   { id: 's12', name: 'Mimbral Valparaíso', addr: 'Yungay 2516, Valparaíso', comuna: 'Valparaíso', open: false, hours: '09:00 a 20:00 horas' },
 ]
 
-const QUICK: { label: string; icon: IconName; to?: string; big?: boolean }[] = [
-  { label: 'Buscador', icon: 'search', to: '/buscar', big: true },
-  { label: 'Escáner', icon: 'scan', big: true },
-  { label: 'Mapa', icon: 'map', to: '/tiendas' },
-  { label: '¿Necesitas ayuda?', icon: 'headset', to: '/ayuda' },
-  { label: 'Códigos de pago', icon: 'doc' },
-]
-
-const SERVICES: { label: string; icon: IconName }[] = [
-  { label: 'Dimensionado de tableros', icon: 'maderas' },
-  { label: 'Centro de proyectos', icon: 'doc' },
-  { label: 'Arriendo de herramientas', icon: 'herramientas' },
-  { label: 'Post venta', icon: 'chat' },
-  { label: 'Venta empresa', icon: 'building' },
-  { label: 'Patio constructor', icon: 'construccion' },
-  { label: 'Preparado de pintura', icon: 'pinturas' },
-  { label: 'Retiro en tienda', icon: 'box' },
-  { label: 'Parking', icon: 'automovil' },
-  { label: 'Cajas self-checkout', icon: 'card' },
-  { label: 'Cafetería', icon: 'cocina' },
-  { label: 'Cajero automático', icon: 'bank' },
-]
-
-export default function EnTiendaPage() {
+/** «Modo en tienda»: tienda elegida, accesos rápidos, servicios y selector de tienda. */
+export default function InStoreSection({ data }: { data: InStoreBlock }) {
   const [storeId, setStoreId] = useState('s6')
   const [picker, setPicker] = useState(false)
   const [query, setQuery] = useState('')
@@ -69,32 +48,9 @@ export default function EnTiendaPage() {
         </div>
       </header>
 
-      <div className="et-quick">
-        {QUICK.map((q) => {
-          const inner = (
-            <>
-              <span className="et-quick__ic"><Icon name={q.icon} /></span>
-              <span className="et-quick__label">{q.label}</span>
-            </>
-          )
-          const cls = `et-quick__card ${q.big ? 'et-quick__card--big' : ''}`
-          return q.to
-            ? <Link key={q.label} to={q.to} className={cls}>{inner}</Link>
-            : <button key={q.label} className={cls}>{inner}</button>
-        })}
-      </div>
+      {data.quick && data.quick.length > 0 && <QuickCards items={data.quick} />}
 
-      <section className="et-services">
-        <h2 className="section-title">Servicios en esta tienda</h2>
-        <div className="et-services__grid">
-          {SERVICES.map((s) => (
-            <div className="et-service" key={s.label}>
-              <span className="et-service__ic"><Icon name={s.icon} /></span>
-              <span>{s.label}</span>
-            </div>
-          ))}
-        </div>
-      </section>
+      <ServicesGrid title={data.servicesTitle} items={data.services} />
 
       {picker && (
         <div className="et-picker">

@@ -1,0 +1,94 @@
+{
+  "slug": "/servicios",
+  "title": "Servicios Mimbral",
+  "pageType": "STATIC",
+  "sections": [
+    {
+      "id": "servicios-cabecera",
+      "type": "page-hero",
+      "zone": "MAIN",
+      "position": 1,
+      "data": {
+        "eyebrow": "Servicios",
+        "title": "Servicios Mimbral",
+        "subtitle": "Mucho más que una tienda: te acompañamos en cada etapa de tu proyecto, desde la compra hasta la entrega en obra."
+      }
+    },
+    {
+      "id": "servicios-lista",
+      "type": "link-cards",
+      "zone": "MAIN",
+      "position": 2,
+      "data": {
+        "variant": "service",
+        "items": [
+          {
+            "icon": "store",
+            "title": "Retiro en tienda",
+            "text": "Compra online y retira el mismo día en la sucursal que elijas. Te avisamos por correo cuando tu pedido esté listo.",
+            "href": "/en-tienda",
+            "ctaLabel": "Cómo retirar",
+            "anchorId": "retiro"
+          },
+          {
+            "icon": "truck",
+            "title": "Despacho a domicilio",
+            "text": "Logística propia con cobertura nacional. En el checkout ves la fecha estimada y el costo antes de pagar.",
+            "href": "/legal/despacho",
+            "ctaLabel": "Ver políticas de despacho",
+            "anchorId": "despacho"
+          },
+          {
+            "icon": "herramientas",
+            "title": "Arriendo de herramientas",
+            "text": "Taladros, andamios, mezcladoras y más por día o semana. Ideal para trabajos puntuales sin invertir en equipo.",
+            "href": "/contacto?asunto=Consulta general",
+            "ctaLabel": "Consultar disponibilidad",
+            "anchorId": "arriendo"
+          },
+          {
+            "icon": "maderas",
+            "title": "Corte y dimensionado",
+            "text": "Cortamos tableros y maderas a la medida exacta de tu proyecto en nuestro Patio Constructor.",
+            "href": "/contacto?asunto=Consulta general",
+            "ctaLabel": "Pedir corte a medida",
+            "anchorId": "corte"
+          },
+          {
+            "icon": "construccion",
+            "title": "Patio Constructor",
+            "text": "Área especializada en materiales de obra gruesa: cemento, fierro, áridos y despacho a faena.",
+            "href": "/tiendas",
+            "ctaLabel": "Ver tiendas con Patio",
+            "anchorId": "patio"
+          },
+          {
+            "icon": "headset",
+            "title": "Asesoría de proyecto",
+            "text": "Nuestros especialistas te ayudan a calcular materiales y elegir la mejor solución para tu obra.",
+            "href": "/contacto?asunto=Consulta general",
+            "ctaLabel": "Hablar con un asesor",
+            "anchorId": "asesoria"
+          }
+        ]
+      }
+    },
+    {
+      "id": "servicios-cotizar",
+      "type": "cta-band",
+      "zone": "MAIN",
+      "position": 3,
+      "data": {
+        "title": "¿Tienes un proyecto grande?",
+        "text": "Cotiza con precios de empresa y coordina despacho a faena.",
+        "actions": [
+          {
+            "label": "Solicitar cotización",
+            "href": "/cotizacion",
+            "style": "primary"
+          }
+        ]
+      }
+    }
+  ]
+}

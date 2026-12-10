@@ -1,0 +1,95 @@
+{
+  "slug": "/en-tienda",
+  "title": "En tienda",
+  "pageType": "STATIC",
+  "sections": [
+    {
+      "id": "en-tienda-tienda",
+      "type": "in-store",
+      "zone": "MAIN",
+      "position": 1,
+      "data": {
+        "quick": [
+          {
+            "icon": "search",
+            "title": "Buscador",
+            "href": "/buscar",
+            "big": true
+          },
+          {
+            "icon": "scan",
+            "title": "Escáner",
+            "href": "",
+            "big": true
+          },
+          {
+            "icon": "map",
+            "title": "Mapa",
+            "href": "/tiendas"
+          },
+          {
+            "icon": "headset",
+            "title": "¿Necesitas ayuda?",
+            "href": "/ayuda"
+          },
+          {
+            "icon": "doc",
+            "title": "Códigos de pago",
+            "href": ""
+          }
+        ],
+        "servicesTitle": "Servicios en esta tienda",
+        "services": [
+          {
+            "icon": "maderas",
+            "title": "Dimensionado de tableros"
+          },
+          {
+            "icon": "doc",
+            "title": "Centro de proyectos"
+          },
+          {
+            "icon": "herramientas",
+            "title": "Arriendo de herramientas"
+          },
+          {
+            "icon": "chat",
+            "title": "Post venta"
+          },
+          {
+            "icon": "building",
+            "title": "Venta empresa"
+          },
+          {
+            "icon": "construccion",
+            "title": "Patio constructor"
+          },
+          {
+            "icon": "pinturas",
+            "title": "Preparado de pintura"
+          },
+          {
+            "icon": "box",
+            "title": "Retiro en tienda"
+          },
+          {
+            "icon": "automovil",
+            "title": "Parking"
+          },
+          {
+            "icon": "card",
+            "title": "Cajas self-checkout"
+          },
+          {
+            "icon": "cocina",
+            "title": "Cafetería"
+          },
+          {
+            "icon": "bank",
+            "title": "Cajero automático"
+          }
+        ]
+      }
+    }
+  ]
+}

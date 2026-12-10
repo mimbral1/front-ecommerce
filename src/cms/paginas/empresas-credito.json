@@ -1,0 +1,57 @@
+{
+  "slug": "/empresas/credito",
+  "title": "Línea de crédito para tu empresa",
+  "pageType": "B2B",
+  "sections": [
+    {
+      "id": "credito-cabecera",
+      "type": "page-hero",
+      "zone": "MAIN",
+      "position": 1,
+      "data": {
+        "eyebrow": "Mimbral Empresas",
+        "title": "Línea de crédito para tu empresa",
+        "subtitle": "Compra ahora y paga después. Solicita tu cupo en pocos pasos.",
+        "crumb": "Línea de crédito"
+      }
+    },
+    {
+      "id": "credito-solicitud",
+      "type": "credit-request",
+      "zone": "MAIN",
+      "position": 2,
+      "data": {
+        "benefitsTitle": "Beneficios",
+        "benefits": [
+          {
+            "icon": "wallet",
+            "title": "Factura a 30/60/90 días",
+            "text": "Ordena tu flujo de caja."
+          },
+          {
+            "icon": "trend",
+            "title": "Cupo según historial",
+            "text": "Aumenta tu línea con el tiempo."
+          },
+          {
+            "icon": "cart",
+            "title": "Compra en línea o en tienda",
+            "text": "Usa tu crédito donde quieras."
+          }
+        ],
+        "formTitle": "Solicitud de crédito",
+        "consentText": "Autorizo la evaluación comercial de mi empresa.",
+        "submitLabel": "Enviar solicitud",
+        "success": {
+          "title": "Solicitud recibida",
+          "text": "Evaluaremos tu solicitud y un ejecutivo te contactará en 1-2 días hábiles.",
+          "action": {
+            "label": "Volver al portal",
+            "href": "/empresas",
+            "style": "primary"
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,204 @@
+{
+  "slug": "/empresas",
+  "title": "Mimbral Empresas",
+  "pageType": "B2B",
+  "sections": [
+    {
+      "id": "empresas-cabecera",
+      "type": "page-hero",
+      "zone": "MAIN",
+      "position": 1,
+      "data": {
+        "variant": "b2b",
+        "eyebrow": "Mimbral Empresas",
+        "title": "Soluciones de abastecimiento para tu negocio u obra",
+        "subtitle": "Precios netos preferenciales, descuentos por volumen, línea de crédito y cotizaciones formales. Pensado para constructoras, ferreterías, mantención, retail y profesionales.",
+        "actions": [
+          {
+            "label": "Ir a comprar con precios empresa",
+            "href": "/",
+            "style": "primary",
+            "visibility": {
+              "mode": "b2b"
+            }
+          },
+          {
+            "label": "Ingresar como empresa",
+            "href": "/ingresar",
+            "style": "primary",
+            "visibility": {
+              "mode": "b2c"
+            }
+          },
+          {
+            "label": "Crear cuenta empresa",
+            "href": "/ingresar",
+            "style": "ghost",
+            "visibility": {
+              "mode": "b2c"
+            }
+          },
+          {
+            "label": "Solicitar cotización",
+            "href": "/cotizacion",
+            "style": "ghost"
+          }
+        ],
+        "note": {
+          "icon": "lock",
+          "text": "Los precios netos y por volumen se activan al ingresar con tu cuenta de empresa.",
+          "visibility": {
+            "mode": "b2c"
+          }
+        },
+        "artIcon": "building"
+      }
+    },
+    {
+      "id": "empresas-cuenta",
+      "type": "b2b-account",
+      "zone": "MAIN",
+      "position": 2,
+      "data": {
+        "title": "Tu cuenta empresa"
+      }
+    },
+    {
+      "id": "empresas-tareas",
+      "type": "link-cards",
+      "zone": "MAIN",
+      "position": 3,
+      "data": {
+        "title": "Empieza por la tarea que necesitas",
+        "subtitle": "Menos explicación, más caminos claros para comprar como empresa.",
+        "variant": "tool",
+        "items": [
+          {
+            "icon": "list",
+            "title": "Compra por listas",
+            "text": "Repite pedidos recurrentes por sucursal, obra o cuadrilla.",
+            "href": "/listas",
+            "ctaLabel": "Ir ahora →"
+          },
+          {
+            "icon": "doc",
+            "title": "Cotización formal",
+            "text": "Envía una solicitud con datos de facturación y despacho.",
+            "href": "/cotizacion",
+            "ctaLabel": "Ir ahora →"
+          },
+          {
+            "icon": "wallet",
+            "title": "Crédito empresa",
+            "text": "Conoce requisitos, cupo y alternativas de pago.",
+            "href": "/empresas/credito",
+            "ctaLabel": "Ir ahora →"
+          }
+        ]
+      }
+    },
+    {
+      "id": "empresas-pasos",
+      "type": "feature-list",
+      "zone": "MAIN",
+      "position": 4,
+      "data": {
+        "variant": "steps",
+        "ariaLabel": "Cómo funciona Mimbral Empresas",
+        "items": [
+          {
+            "title": "Ingresa o crea tu cuenta empresa"
+          },
+          {
+            "title": "Cotiza, compra o carga listas frecuentes"
+          },
+          {
+            "title": "Programa despacho a faena y controla facturación"
+          }
+        ]
+      }
+    },
+    {
+      "id": "empresas-beneficios",
+      "type": "feature-list",
+      "zone": "MAIN",
+      "position": 5,
+      "data": {
+        "title": "Beneficios para empresas",
+        "variant": "features",
+        "items": [
+          {
+            "icon": "percent",
+            "title": "Descuentos por volumen",
+            "text": "Tramos de precio que mejoran automáticamente según la cantidad."
+          },
+          {
+            "icon": "wallet",
+            "title": "Línea de crédito",
+            "text": "Compra con facturación y paga a 30, 60 o 90 días."
+          },
+          {
+            "icon": "doc",
+            "title": "Cotizaciones en línea",
+            "text": "Genera cotizaciones formales descargables en segundos."
+          },
+          {
+            "icon": "store",
+            "title": "Stock por bodega",
+            "text": "Consulta disponibilidad en CD y sucursales antes de comprar."
+          },
+          {
+            "icon": "truck",
+            "title": "Despacho a faena",
+            "text": "Entregas programadas en obra en todo Chile."
+          },
+          {
+            "icon": "headset",
+            "title": "Ejecutivo asignado",
+            "text": "Atención dedicada para grandes volúmenes y licitaciones."
+          }
+        ]
+      }
+    },
+    {
+      "id": "empresas-cierre-invitado",
+      "type": "cta-band",
+      "zone": "MAIN",
+      "position": 6,
+      "data": {
+        "title": "¿Listo para comprar al por mayor?",
+        "text": "Ingresa con tu cuenta de empresa y verás los precios netos en todo el catálogo.",
+        "actions": [
+          {
+            "label": "Ingresar como empresa",
+            "href": "/ingresar",
+            "style": "primary"
+          }
+        ],
+        "visibility": {
+          "mode": "b2c"
+        }
+      }
+    },
+    {
+      "id": "empresas-cierre-cliente",
+      "type": "cta-band",
+      "zone": "MAIN",
+      "position": 7,
+      "data": {
+        "title": "¿Listo para comprar al por mayor?",
+        "text": "Ya tienes precios empresa activos en todo el catálogo.",
+        "actions": [
+          {
+            "label": "Ir a comprar",
+            "href": "/",
+            "style": "primary"
+          }
+        ],
+        "visibility": {
+          "mode": "b2b"
+        }
+      }
+    }
+  ]
+}

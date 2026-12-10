@@ -1,16 +1,18 @@
-import { Link } from '@/nav'
+import type { PatioBannerBlock } from '@/cms/blocks'
+import { CmsLink, actionClassName } from '@/cms/render/CmsLink'
 
-/** Bloque promocional del Patio Constructor, antes del footer.
- *  Ilustración vectorial propia (sin foto) para reforzar marca Mimbral. */
-export default function PatioConstructorBanner() {
+/** Bloque promocional del Patio Constructor, antes del footer (textos del CMS,
+ *  bloque `patio-banner` de /_sitio). Ilustración vectorial propia (sin foto)
+ *  para reforzar marca Mimbral. */
+export default function PatioConstructorBanner({ data }: { data: PatioBannerBlock }) {
   return (
     <div className="pcbanner-wrap">
       <section className="pcbanner pcbanner--illustrated" aria-label="Patio Constructor Mimbral">
         <div className="pcbanner__content">
-          <span className="pcbanner__eyebrow">Patio Constructor</span>
-          <h2 className="pcbanner__title">Todo para tu obra en un solo lugar</h2>
-          <p className="pcbanner__desc">Materiales, maderas, cemento, fierro, gasfitería y pinturas, con despacho y retiro en tienda.</p>
-          <Link to="/tiendas" className="btn btn--primary pcbanner__cta">Conoce el Patio Constructor</Link>
+          <span className="pcbanner__eyebrow">{data.eyebrow}</span>
+          <h2 className="pcbanner__title">{data.title}</h2>
+          <p className="pcbanner__desc">{data.text}</p>
+          <CmsLink href={data.action.href} className={`${actionClassName(data.action.style)} pcbanner__cta`}>{data.action.label}</CmsLink>
         </div>
 
         <svg className="pcbanner__art" viewBox="0 0 760 320" role="img" aria-label="Ilustración del Patio Constructor Mimbral con tienda, materiales y despacho">

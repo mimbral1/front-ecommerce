@@ -1,5 +1,10 @@
-import B2BPortalPage from '@/views/B2BPortalPage'
+import { getStorefrontPage } from '@/cms/storefront.server'
+import CmsPageView from '@/cms/render/CmsPageView'
 
-export default function Page() {
-  return <B2BPortalPage />
+/** Portal Empresas. Contenido desde el CMS (se refresca cada 30 minutos). */
+export const revalidate = 1800
+
+export default async function Page() {
+  const page = await getStorefrontPage('/empresas')
+  return <CmsPageView page={page} />
 }

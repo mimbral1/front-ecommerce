@@ -1,0 +1,60 @@
+{
+  "slug": "/ofertas",
+  "title": "Ofertas",
+  "pageType": "STATIC",
+  "sections": [
+    {
+      "id": "ofertas-cabecera-personas",
+      "type": "page-hero",
+      "zone": "MAIN",
+      "position": 1,
+      "data": {
+        "eyebrow": "Liquidación y descuentos",
+        "title": "Ofertas",
+        "subtitle": "Aprovecha los mejores precios de la temporada, mientras dure el stock.",
+        "visibility": {
+          "mode": "b2c"
+        }
+      }
+    },
+    {
+      "id": "ofertas-cabecera-empresas",
+      "type": "page-hero",
+      "zone": "MAIN",
+      "position": 2,
+      "data": {
+        "eyebrow": "Liquidación y descuentos",
+        "title": "Ofertas",
+        "subtitle": "Precios rebajados; recuerda que como empresa además accedes a precios netos y por volumen.",
+        "visibility": {
+          "mode": "b2b"
+        }
+      }
+    },
+    {
+      "id": "ofertas-productos",
+      "type": "product-shelf",
+      "zone": "MAIN",
+      "position": 3,
+      "data": {
+        "title": "Ofertas",
+        "source": "offers",
+        "layout": "grid",
+        "showCount": true,
+        "countLabel": "productos en oferta",
+        "emptyText": "No hay ofertas activas en este momento. Vuelve pronto o explora todo el catálogo.",
+        "emptyAction": {
+          "label": "Ver catálogo",
+          "href": "/",
+          "style": "primary"
+        },
+        "footnote": {
+          "text": "* Precios {fuente}. Inicia sesión para ver precios y stock personalizados.",
+          "visibility": {
+            "session": "guest"
+          }
+        }
+      }
+    }
+  ]
+}

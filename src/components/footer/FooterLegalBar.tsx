@@ -1,24 +1,15 @@
-import { Link } from '@/nav'
+import type { FooterLegalBlock } from '@/cms/blocks'
+import { CmsLink } from '@/cms/render/CmsLink'
 
-const LINKS: { label: string; to: string }[] = [
-  { label: 'Términos y condiciones', to: '/legal/terminos' },
-  { label: 'Privacidad', to: '/legal/privacidad' },
-  { label: 'Políticas de despacho', to: '/legal/despacho' },
-  { label: 'Cambios y devoluciones', to: '/legal/devoluciones' },
-  { label: 'Tiendas', to: '/tiendas' },
-  { label: 'Libro de reclamos', to: '/contacto?asunto=Libro de reclamos' },
-  { label: 'Administración (CMS)', to: '/cms' },
-]
-
-/** Última línea legal: enlaces secundarios + copyright. */
-export default function FooterLegalBar() {
+/** Última línea legal: enlaces secundarios + copyright (bloque `footer-legal`). */
+export default function FooterLegalBar({ data }: { data: FooterLegalBlock }) {
   return (
     <div className="ft-legal">
       <div className="ft-legal__inner">
         <nav className="ft-legal__links" aria-label="Enlaces legales">
-          {LINKS.map((l) => <Link key={l.label} to={l.to}>{l.label}</Link>)}
+          {data.links.map((l) => <CmsLink key={l.label} href={l.href}>{l.label}</CmsLink>)}
         </nav>
-        <span className="ft-legal__copy">© {new Date().getFullYear()} Mimbral SpA · RUT 76.000.000-0 · Santiago de Chile</span>
+        <span className="ft-legal__copy">{data.copyright.replace('{year}', String(new Date().getFullYear()))}</span>
       </div>
     </div>
   )

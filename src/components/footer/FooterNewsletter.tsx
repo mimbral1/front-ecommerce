@@ -1,8 +1,9 @@
 import { useState, type FormEvent } from 'react'
 import Icon from '@/components/Icon'
+import type { FooterNewsletterBlock } from '@/cms/blocks'
 
-/** Newsletter compacto: texto a la izquierda, input + botón a la derecha. */
-export default function FooterNewsletter() {
+/** Newsletter compacto: texto a la izquierda, input + botón a la derecha (bloque `footer-newsletter`). */
+export default function FooterNewsletter({ data }: { data: FooterNewsletterBlock }) {
   const [news, setNews] = useState<'idle' | 'sending' | 'done'>('idle')
   const onNews = (e: FormEvent) => {
     e.preventDefault()
@@ -14,15 +15,15 @@ export default function FooterNewsletter() {
   return (
     <div className="ft-news">
       <div className="ft-news__text">
-        <strong>Recibe ofertas y novedades</strong>
-        <span>Promociones, herramientas y materiales para tus proyectos.</span>
+        <strong>{data.title}</strong>
+        <span>{data.text}</span>
       </div>
       {news === 'done' ? (
-        <p className="ft-news__ok" role="status"><Icon name="check" /> ¡Listo! Te suscribiste correctamente.</p>
+        <p className="ft-news__ok" role="status"><Icon name="check" />{` ${data.successText}`}</p>
       ) : (
         <form className="ft-news__form" onSubmit={onNews}>
           <input type="email" inputMode="email" autoComplete="email" placeholder="Tu correo electrónico" aria-label="Correo electrónico" required disabled={news === 'sending'} />
-          <button type="submit" className="btn btn--primary" disabled={news === 'sending'}>{news === 'sending' ? 'Enviando…' : 'Suscribirme'}</button>
+          <button type="submit" className="btn btn--primary" disabled={news === 'sending'}>{news === 'sending' ? 'Enviando…' : data.buttonLabel}</button>
         </form>
       )}
     </div>

@@ -1,0 +1,120 @@
+{
+  "slug": "/nosotros",
+  "title": "Construimos junto a Chile",
+  "pageType": "STATIC",
+  "sections": [
+    {
+      "id": "nosotros-cabecera",
+      "type": "page-hero",
+      "zone": "MAIN",
+      "position": 1,
+      "data": {
+        "eyebrow": "Quiénes somos",
+        "title": "Construimos junto a Chile",
+        "subtitle": "Mimbral es la tienda de construcción y mejoramiento del hogar que atiende tanto a personas como a empresas, con cobertura nacional."
+      }
+    },
+    {
+      "id": "nosotros-cifras",
+      "type": "stats",
+      "zone": "MAIN",
+      "position": 2,
+      "data": {
+        "items": [
+          {
+            "value": "+15.000",
+            "label": "Productos"
+          },
+          {
+            "value": "4",
+            "label": "Tiendas"
+          },
+          {
+            "value": "+60",
+            "label": "Marcas"
+          },
+          {
+            "value": "+500k",
+            "label": "Clientes"
+          }
+        ]
+      }
+    },
+    {
+      "id": "nosotros-valores",
+      "type": "feature-list",
+      "zone": "MAIN",
+      "position": 3,
+      "data": {
+        "title": "Nuestros valores",
+        "variant": "values",
+        "items": [
+          {
+            "icon": "handshake",
+            "title": "Cercanía",
+            "text": "Acompañamos cada proyecto, desde un arreglo en casa hasta una gran obra."
+          },
+          {
+            "icon": "medal",
+            "title": "Calidad",
+            "text": "Trabajamos con las mejores marcas y respaldamos cada producto."
+          },
+          {
+            "icon": "bolt",
+            "title": "Eficiencia",
+            "text": "Logística propia para entregar rápido y a tiempo en todo Chile."
+          },
+          {
+            "icon": "leaf",
+            "title": "Sostenibilidad",
+            "text": "Promovemos productos eficientes y un consumo responsable."
+          }
+        ]
+      }
+    },
+    {
+      "id": "nosotros-proveedores",
+      "type": "rich-text",
+      "zone": "MAIN",
+      "position": 4,
+      "data": {
+        "title": "Proveedores",
+        "anchorId": "proveedores",
+        "body": "Trabajamos con más de 60 marcas líderes y buscamos constantemente nuevos socios que compartan nuestros estándares de calidad y servicio. Si quieres ser proveedor de Mimbral, escríbenos a [proveedores@mimbral.cl](mailto:proveedores@mimbral.cl) con tu catálogo y condiciones comerciales."
+      }
+    },
+    {
+      "id": "nosotros-sustentabilidad",
+      "type": "rich-text",
+      "zone": "MAIN",
+      "position": 5,
+      "data": {
+        "title": "Sustentabilidad",
+        "anchorId": "sustentabilidad",
+        "body": "Promovemos un consumo responsable: priorizamos productos eficientes, reducimos el uso de embalajes y optimizamos nuestra logística para bajar la huella de cada entrega. Creemos que construir mejor también significa construir de forma más sostenible."
+      }
+    },
+    {
+      "id": "nosotros-empresas",
+      "type": "cta-band",
+      "zone": "MAIN",
+      "position": 6,
+      "data": {
+        "title": "¿Tienes una empresa o proyecto grande?",
+        "text": "Conoce los beneficios de comprar con Mimbral Empresas.",
+        "actions": [
+          {
+            "label": "Ir al Portal Empresas",
+            "href": "/empresas",
+            "style": "primary"
+          },
+          {
+            "label": "Trabaja con nosotros",
+            "href": "/trabaja-con-nosotros",
+            "style": "ghost"
+          }
+        ]
+      }
+    }
+  ]
+}

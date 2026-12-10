@@ -1,66 +1,9 @@
 import { useEffect, useState } from 'react'
-import { Link } from '@/nav'
 import Icon from '@/components/Icon'
+import type { FooterColumnsBlock } from '@/cms/blocks'
+import { CmsLink } from '@/cms/render/CmsLink'
 
-type Col = { title: string; links: { label: string; to: string }[] }
-
-const COLUMNS: Col[] = [
-  {
-    title: 'Servicio al cliente',
-    links: [
-      { label: 'Centro de ayuda', to: '/ayuda' },
-      { label: 'Cambios y devoluciones', to: '/ayuda#devoluciones' },
-      { label: 'Despachos', to: '/ayuda#despachos' },
-      { label: 'Seguimiento de pedido', to: '/seguimiento' },
-      { label: 'Medios de pago', to: '/ayuda#pagos' },
-      { label: 'Contacto', to: '/contacto' },
-    ],
-  },
-  {
-    title: 'Comprar',
-    links: [
-      { label: 'Categorías', to: '/categorias' },
-      { label: 'Ofertas', to: '/ofertas' },
-      { label: 'Ideas y proyectos', to: '/inspiracion' },
-      { label: 'Mis favoritos', to: '/favoritos' },
-      { label: 'Mis listas', to: '/listas' },
-      { label: 'Gift cards', to: '/gift-cards' },
-    ],
-  },
-  {
-    title: 'Empresas B2B',
-    links: [
-      { label: 'Portal Empresas', to: '/empresas' },
-      { label: 'Solicitar cotización', to: '/cotizacion' },
-      { label: 'Línea de crédito Mimbral', to: '/empresas/credito' },
-      { label: 'Licitaciones y grandes obras', to: '/cotizacion' },
-      { label: 'Convenios empresa', to: '/empresas' },
-      { label: 'Atención empresas', to: '/contacto?asunto=Atención empresas' },
-    ],
-  },
-  {
-    title: 'Tiendas y servicios',
-    links: [
-      { label: 'Ver tiendas', to: '/tiendas' },
-      { label: 'Patio Constructor', to: '/servicios#patio' },
-      { label: 'Retiro en tienda', to: '/en-tienda' },
-      { label: 'Despacho a domicilio', to: '/servicios#despacho' },
-      { label: 'Arriendo de herramientas', to: '/servicios#arriendo' },
-      { label: 'Corte y dimensionado', to: '/servicios#corte' },
-    ],
-  },
-  {
-    title: 'Mimbral',
-    links: [
-      { label: 'Sobre nosotros', to: '/nosotros' },
-      { label: 'Trabaja con nosotros', to: '/trabaja-con-nosotros' },
-      { label: 'Proveedores', to: '/nosotros#proveedores' },
-      { label: 'Sustentabilidad', to: '/nosotros#sustentabilidad' },
-      { label: 'Ideas y proyectos', to: '/inspiracion' },
-      { label: 'Contacto corporativo', to: '/contacto?asunto=Consulta general' },
-    ],
-  },
-]
+type Col = FooterColumnsBlock['columns'][number]
 
 function Column({ col, openByDefault }: { col: Col; openByDefault: boolean }) {
   return (
@@ -71,15 +14,15 @@ function Column({ col, openByDefault }: { col: Col; openByDefault: boolean }) {
       </summary>
       <ul>
         {col.links.map((l) => (
-          <li key={l.label}><Link to={l.to}>{l.label}</Link></li>
+          <li key={l.label}><CmsLink href={l.href}>{l.label}</CmsLink></li>
         ))}
       </ul>
     </details>
   )
 }
 
-/** Grilla de 5 columnas en desktop / acordeones en mobile. */
-export default function FooterLinksGrid() {
+/** Grilla de columnas en desktop / acordeones en mobile (bloque `footer-columns`). */
+export default function FooterLinksGrid({ data }: { data: FooterColumnsBlock }) {
   // En desktop las columnas van siempre abiertas; en mobile colapsan.
   const [desktop, setDesktop] = useState(true)
   useEffect(() => {
@@ -92,7 +35,7 @@ export default function FooterLinksGrid() {
 
   return (
     <nav className={`ft-cols ${desktop ? 'is-desktop' : ''}`} aria-label="Enlaces del pie de página">
-      {COLUMNS.map((c) => <Column key={c.title} col={c} openByDefault={desktop} />)}
+      {data.columns.map((c) => <Column key={c.title} col={c} openByDefault={desktop} />)}
     </nav>
   )
 }

@@ -9,10 +9,16 @@ import MobileBottomNav from './MobileBottomNav'
 import { useApp } from '@/context/AppContext'
 import { isAdvisorChatEnabled } from '@/lib/env'
 import AdvisorWidget from './advisor/AdvisorWidget'
+import { useSiteBlock } from '@/cms/render/SiteSettingsContext'
+import { inline } from '@/cms/render/RichText'
 
 export default function Layout({ children }: { children?: ReactNode } = {}) {
   const { mode } = useApp()
   const { pathname, hash } = useLocation()
+  // Aviso de modo Empresas y banner del Patio: bloques de /_sitio del CMS
+  // (el aviso trae su visibilidad «sólo Empresas»).
+  const modeBanner = useSiteBlock('mode-banner')
+  const patio = useSiteBlock('patio-banner')
 
   useEffect(() => {
     // Si la URL trae un ancla (#seccion), desplázate a ella; si no, arriba.
@@ -37,16 +43,11 @@ export default function Layout({ children }: { children?: ReactNode } = {}) {
     <div className={`app app--${mode}`}>
       <a href="#main" className="skip-link">Saltar al contenido</a>
       <Header />
-      {mode === 'b2b' && (
-        <div className="modebanner">
-          Estás navegando en modo <strong>Empresas</strong>: precios netos,
-          descuentos por volumen y cotización en línea.
-        </div>
-      )}
+      {modeBanner && <div className="modebanner">{inline(modeBanner.text)}</div>}
       <main className="main" id="main">
         {children ?? <Outlet />}
       </main>
-      <PatioConstructorBanner />
+      {patio && <PatioConstructorBanner data={patio} />}
       <Footer />
       <Toast />
       {!hideChat &&
