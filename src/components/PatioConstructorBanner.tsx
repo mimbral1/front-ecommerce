@@ -1,12 +1,14 @@
 import type { PatioBannerBlock } from '@/cms/blocks'
 import { CmsLink, actionClassName } from '@/cms/render/CmsLink'
+import { useSectionMark } from '@/cms/editor/context'
 
 /** Bloque promocional del Patio Constructor, antes del footer (textos del CMS,
  *  bloque `patio-banner` de /_sitio). Ilustración vectorial propia (sin foto)
  *  para reforzar marca Mimbral. */
-export default function PatioConstructorBanner({ data }: { data: PatioBannerBlock }) {
+export default function PatioConstructorBanner({ data, sectionId }: { data: PatioBannerBlock; sectionId?: string }) {
+  const mark = useSectionMark(sectionId)
   return (
-    <div className="pcbanner-wrap">
+    <div className="pcbanner-wrap" {...mark}>
       <section className="pcbanner pcbanner--illustrated" aria-label="Patio Constructor Mimbral">
         <div className="pcbanner__content">
           <span className="pcbanner__eyebrow">{data.eyebrow}</span>

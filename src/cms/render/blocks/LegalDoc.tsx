@@ -1,11 +1,13 @@
 import { NavLink } from '@/nav'
 import type { LegalDocBlock } from '../../blocks'
 import RichText from '../RichText'
+import { useSectionMark } from '../../editor/context'
 
 /** Documento legal con el menú lateral de documentos (cada uno es su página). */
-export default function LegalDocSection({ data }: { data: LegalDocBlock }) {
+export default function LegalDocSection({ data, sectionId }: { data: LegalDocBlock; sectionId?: string }) {
+  const mark = useSectionMark(sectionId)
   return (
-    <div className="container legal">
+    <div className="container legal" {...mark}>
       <aside className="legal__nav">
         <h3>{data.navTitle}</h3>
         <ul>

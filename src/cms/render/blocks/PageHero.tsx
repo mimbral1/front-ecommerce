@@ -3,9 +3,11 @@ import Icon from '@/components/Icon'
 import type { PageHeroBlock } from '../../blocks'
 import { CmsLink, actionClassName, iconName } from '../CmsLink'
 import { useVisibility } from '../useVisibility'
+import { useSectionMark } from '../../editor/context'
 
 /** Cabecera de página: azul con migas (default) o la grande de Empresas (b2b). */
-export default function PageHeroSection({ data }: { data: PageHeroBlock }) {
+export default function PageHeroSection({ data, sectionId }: { data: PageHeroBlock; sectionId?: string }) {
+  const mark = useSectionMark(sectionId)
   const { visible, items } = useVisibility()
   const actions = items(data.actions)
   const links = actions.map((a) => (
@@ -16,7 +18,7 @@ export default function PageHeroSection({ data }: { data: PageHeroBlock }) {
 
   if (data.variant !== 'b2b') {
     return (
-      <PageHero eyebrow={data.eyebrow} title={data.title} subtitle={data.subtitle} crumb={data.crumb}>
+      <PageHero eyebrow={data.eyebrow} title={data.title} subtitle={data.subtitle} crumb={data.crumb} {...mark}>
         {links.length ? links : undefined}
       </PageHero>
     )
@@ -24,7 +26,7 @@ export default function PageHeroSection({ data }: { data: PageHeroBlock }) {
 
   const note = data.note && visible(data.note.visibility) ? data.note : undefined
   return (
-    <section className="b2bhero">
+    <section className="b2bhero" {...mark}>
       <div>
         {data.eyebrow && <span className="hero__eyebrow">{data.eyebrow}</span>}
         <h1>{data.title}</h1>

@@ -9,6 +9,7 @@ import type { ProductShelfBlock } from '../../blocks'
 import { CmsLink, actionClassName } from '../CmsLink'
 import { useCmsPageData } from '../CmsPageContext'
 import { useVisibility } from '../useVisibility'
+import { useSectionMark, type SectionMark } from '../../editor/context'
 
 /** Productos de la fila/grilla según la fuente (mismas reglas que la home y Ofertas de hoy). */
 function pickProducts(data: ProductShelfBlock, catalog: Product[]): Product[] {
@@ -34,11 +35,12 @@ function pickProducts(data: ProductShelfBlock, catalog: Product[]): Product[] {
   return featured
 }
 
-function ShelfView({ data, catalog, live, cmsSections }: {
+function ShelfView({ data, catalog, live, cmsSections, mark }: {
   data: ProductShelfBlock
   catalog: Product[]
   live: boolean
   cmsSections: BffHomeSection[]
+  mark: SectionMark
 }) {
   const { visible } = useVisibility()
 
@@ -49,7 +51,7 @@ function ShelfView({ data, catalog, live, cmsSections }: {
     return (
       <>
         {cmsSections.map((s) => (
-          <section className="row" key={s.id}>
+          <section className="row" key={s.id} {...mark}>
             <div className="row__head">
               <h2 className="section-title">{s.title ?? data.title}</h2>
             </div>
@@ -73,15 +75,15 @@ function ShelfView({ data, catalog, live, cmsSections }: {
       <>
         {products.length ? (
           <>
-            {data.showCount && <p className="lead">{products.length} {data.countLabel}</p>}
-            <div className="grid">
+            {data.showCount && <p className="lead" {...mark}>{products.length} {data.countLabel}</p>}
+            <div className="grid" {...mark}>
               {products.map((p) => (
                 <ProductCard key={p.id} product={p} />
               ))}
             </div>
           </>
         ) : (
-          <div className="empty">
+          <div className="empty" {...mark}>
             {data.emptyText && <p>{data.emptyText}</p>}
             {data.emptyAction && (
               <CmsLink href={data.emptyAction.href} className={actionClassName(data.emptyAction.style)}>
@@ -91,7 +93,7 @@ function ShelfView({ data, catalog, live, cmsSections }: {
           </div>
         )}
         {footnote && (
-          <p className="muted-note">{footnote.text.replace('{fuente}', live ? 'en línea' : 'referenciales')}</p>
+          <p className="muted-note" {...mark}>{footnote.text.replace('{fuente}', live ? 'en línea' : 'referenciales')}</p>
         )}
       </>
     )
@@ -99,7 +101,7 @@ function ShelfView({ data, catalog, live, cmsSections }: {
 
   if (!products.length) return null
   return (
-    <section className="row">
+    <section className="row" {...mark}>
       <div className="row__head">
         <h2 className="section-title">{data.title}</h2>
         {data.more && <CmsLink href={data.more.href} className="row__more">{data.more.label}</CmsLink>}
@@ -114,19 +116,20 @@ function ShelfView({ data, catalog, live, cmsSections }: {
 }
 
 /** En la portada: los productos que trajo la home del BFF (una sola llamada). */
-function HomeShelf({ data, home }: { data: ProductShelfBlock; home: HomeResult }) {
+function HomeShelf({ data, home, mark }: { data: ProductShelfBlock; home: HomeResult; mark: SectionMark }) {
   const cmsSections = home.live ? cmsProductSections(home.home) : []
-  return <ShelfView data={data} catalog={home.products} live={home.live} cmsSections={cmsSections} />
+  return <ShelfView data={data} catalog={home.products} live={home.live} cmsSections={cmsSections} mark={mark} />
 }
 
 /** Fuera de la portada (Ofertas): el catálogo de la home vía BFF, o el local. */
-function CatalogShelf({ data }: { data: ProductShelfBlock }) {
+function CatalogShelf({ data, mark }: { data: ProductShelfBlock; mark: SectionMark }) {
   const { data: catalog, live } = useHomeProducts()
-  return <ShelfView data={data} catalog={catalog} live={live} cmsSections={[]} />
+  return <ShelfView data={data} catalog={catalog} live={live} cmsSections={[]} mark={mark} />
 }
 
 /** Fila o grilla de productos (ofertas, destacados, más vendidos, vitrinas del CMS). */
-export default function ProductShelfSection({ data }: { data: ProductShelfBlock }) {
+export default function ProductShelfSection({ data, sectionId }: { data: ProductShelfBlock; sectionId?: string }) {
+  const mark = useSectionMark(sectionId)
   const { home } = useCmsPageData()
-  return home ? <HomeShelf data={data} home={home} /> : <CatalogShelf data={data} />
+  return home ? <HomeShelf data={data} home={home} mark={mark} /> : <CatalogShelf data={data} mark={mark} />
 }

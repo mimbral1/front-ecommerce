@@ -3,12 +3,14 @@ import Icon from '@/components/Icon'
 import { formatCLP } from '@/utils/format'
 import type { GiftCardBlock } from '../../blocks'
 import { iconName } from '../CmsLink'
+import { useSectionMark } from '../../editor/context'
 
 /**
  * Diseño y compra de Gift Card: vista previa en vivo + formulario. La compra
  * sigue siendo de muestra (no se conecta a pago), igual que hoy.
  */
-export default function GiftCardSection({ data }: { data: GiftCardBlock }) {
+export default function GiftCardSection({ data, sectionId }: { data: GiftCardBlock; sectionId?: string }) {
+  const mark = useSectionMark(sectionId)
   const amounts = data.amounts
   // Monto inicial: el del medio de la lista (hoy, $30.000).
   const [amount, setAmount] = useState(amounts[Math.floor(amounts.length / 2)] ?? 0)
@@ -20,7 +22,7 @@ export default function GiftCardSection({ data }: { data: GiftCardBlock }) {
   const value = custom ? customValue : amount
 
   return (
-    <div className="gc-layout">
+    <div className="gc-layout" {...mark}>
       {/* Vista previa de la tarjeta */}
       <div className="gc-preview">
         <div className="gc-card" role="img" aria-label={`Gift Card Mimbral por ${formatCLP(value || 0)}`}>

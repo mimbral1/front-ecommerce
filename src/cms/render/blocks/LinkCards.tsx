@@ -3,11 +3,12 @@ import { useLocation } from '@/nav'
 import type { LinkCardItem, LinkCardsBlock } from '../../blocks'
 import { CmsLink, iconName } from '../CmsLink'
 import { useVisibility } from '../useVisibility'
+import { useSectionMark, type SectionMark } from '../../editor/context'
 
 /** Accesos rápidos de «En tienda» (tarjetas grandes y chicas; sin enlace = botón). */
-export function QuickCards({ items }: { items: LinkCardItem[] }) {
+export function QuickCards({ items, mark }: { items: LinkCardItem[]; mark?: SectionMark }) {
   return (
-    <div className="et-quick">
+    <div className="et-quick" {...mark}>
       {items.map((q) => {
         const inner = (
           <>
@@ -25,11 +26,11 @@ export function QuickCards({ items }: { items: LinkCardItem[] }) {
 }
 
 /** Temas de ayuda: el tema del ancla actual (#pagos…) queda marcado. */
-function Chips({ data, items }: { data: LinkCardsBlock; items: LinkCardItem[] }) {
+function Chips({ data, items, mark }: { data: LinkCardsBlock; items: LinkCardItem[]; mark: SectionMark }) {
   const { hash } = useLocation()
   const hashId = hash.slice(1)
   return (
-    <nav className="help-topics" aria-label={data.title}>
+    <nav className="help-topics" aria-label={data.title} {...mark}>
       {items.map((t) => {
         const anchor = t.href.includes('#') ? t.href.slice(t.href.indexOf('#') + 1) : undefined
         return (
@@ -44,14 +45,15 @@ function Chips({ data, items }: { data: LinkCardsBlock; items: LinkCardItem[] })
 }
 
 /** Grillas de tarjetas con enlace (accesos, proyectos, herramientas, servicios…). */
-export default function LinkCardsSection({ data }: { data: LinkCardsBlock }) {
+export default function LinkCardsSection({ data, sectionId }: { data: LinkCardsBlock; sectionId?: string }) {
+  const mark = useSectionMark(sectionId)
   const { items: visibleItems } = useVisibility()
   const items = visibleItems(data.items)
 
   switch (data.variant) {
     case 'quickstart':
       return (
-        <section className="quickstart" aria-labelledby="quickstart-title">
+        <section className="quickstart" aria-labelledby="quickstart-title" {...mark}>
           <div className="row__head">
             <div>
               <h2 className="section-title" id="quickstart-title">{data.title}</h2>
@@ -74,7 +76,7 @@ export default function LinkCardsSection({ data }: { data: LinkCardsBlock }) {
       )
     case 'project':
       return (
-        <section className="projects">
+        <section className="projects" {...mark}>
           <div className="row__head"><h2 className="section-title">{data.title}</h2></div>
           <div className="projects__grid">
             {items.map((p) => (
@@ -89,7 +91,7 @@ export default function LinkCardsSection({ data }: { data: LinkCardsBlock }) {
       )
     case 'tool':
       return (
-        <section className="b2b-tools" aria-labelledby="b2b-tools-title">
+        <section className="b2b-tools" aria-labelledby="b2b-tools-title" {...mark}>
           <div className="row__head">
             <div>
               <h2 className="section-title" id="b2b-tools-title">{data.title}</h2>
@@ -110,7 +112,7 @@ export default function LinkCardsSection({ data }: { data: LinkCardsBlock }) {
       )
     case 'service':
       return (
-        <div className="svc-grid">
+        <div className="svc-grid" {...mark}>
           {items.map((s) => (
             <article className="svc-card" id={s.anchorId} key={s.anchorId ?? s.title}>
               <span className="svc-card__ic"><Icon name={iconName(s.icon)} /></span>
@@ -124,9 +126,9 @@ export default function LinkCardsSection({ data }: { data: LinkCardsBlock }) {
         </div>
       )
     case 'chip':
-      return <Chips data={data} items={items} />
+      return <Chips data={data} items={items} mark={mark} />
     case 'quick':
-      return <QuickCards items={items} />
+      return <QuickCards items={items} mark={mark} />
     default:
       return null
   }

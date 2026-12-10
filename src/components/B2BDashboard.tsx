@@ -35,7 +35,8 @@ function shortDate(iso: string): string {
   return new Date(iso).toLocaleDateString('es-CL', { day: '2-digit', month: 'short' }).replace('.', '')
 }
 
-export default function B2BDashboard({ customer }: { customer: Customer }) {
+/** `data-cms-section`: marca del editor visual del CMS (sólo en modo editor). */
+export default function B2BDashboard({ customer, 'data-cms-section': cmsSection }: { customer: Customer; 'data-cms-section'?: string }) {
   const { add } = useCart()
 
   const creditLine = customer.creditLine ?? 0
@@ -61,7 +62,7 @@ export default function B2BDashboard({ customer }: { customer: Customer }) {
   ]
 
   return (
-    <div className="b2bdash">
+    <div className="b2bdash" data-cms-section={cmsSection}>
       {/* Bienvenida + vendedor asignado */}
       <header className="b2bdash__welcome">
         <div className="b2bdash__hi">

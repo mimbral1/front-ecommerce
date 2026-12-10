@@ -2,6 +2,7 @@ import type { CSSProperties } from 'react'
 import type { PromoTilesBlock } from '../../blocks'
 import { CmsLink } from '../CmsLink'
 import { useVisibility } from '../useVisibility'
+import { useSectionMark } from '../../editor/context'
 
 type Tile = PromoTilesBlock['items'][number]
 
@@ -11,16 +12,17 @@ function tileStyle(t: Tile): CSSProperties | undefined {
 }
 
 /** Banners de la portada (`banner`) y mosaico de Inspiración (`inspo`). */
-export default function PromoTilesSection({ data }: { data: PromoTilesBlock }) {
+export default function PromoTilesSection({ data, sectionId }: { data: PromoTilesBlock; sectionId?: string }) {
+  const mark = useSectionMark(sectionId)
   const { items: visibleItems } = useVisibility()
   const items = visibleItems(data.items)
-  const title = data.title ? <h2 className="section-title">{data.title}</h2> : null
+  const title = data.title ? <h2 className="section-title" {...mark}>{data.title}</h2> : null
 
   if (data.variant === 'inspo') {
     return (
       <>
         {title}
-        <div className="inspo">
+        <div className="inspo" {...mark}>
           {items.map((idea) => (
             <CmsLink href={idea.href} className="inspo__tile" key={idea.title} style={tileStyle(idea)}>
               {idea.tag && <span className="inspo__tag">{idea.tag}</span>}
@@ -38,7 +40,7 @@ export default function PromoTilesSection({ data }: { data: PromoTilesBlock }) {
   return (
     <>
       {title}
-      <section className="banners">
+      <section className="banners" {...mark}>
         {items.map((b) => (
           <CmsLink
             key={b.title}

@@ -4,9 +4,11 @@ import Icon from '@/components/Icon'
 import type { FaqBlock } from '../../blocks'
 import { CmsLink, actionClassName, iconName } from '../CmsLink'
 import { inline } from '../RichText'
+import { useSectionMark } from '../../editor/context'
 
 /** Preguntas frecuentes (acordeón) con tarjeta de contacto al costado. */
-export default function FaqSection({ data }: { data: FaqBlock }) {
+export default function FaqSection({ data, sectionId }: { data: FaqBlock; sectionId?: string }) {
+  const mark = useSectionMark(sectionId)
   const faqs = data.items
   const { hash } = useLocation()
   const hashId = hash.slice(1)
@@ -25,8 +27,8 @@ export default function FaqSection({ data }: { data: FaqBlock }) {
   const contact = data.contact
   return (
     <>
-      {data.title && <h2 className="section-title">{data.title}</h2>}
-      <div className="help">
+      {data.title && <h2 className="section-title" {...mark}>{data.title}</h2>}
+      <div className="help" {...mark}>
         <div className="faq">
           {faqs.map((f, i) => (
             <div className={`faq__item ${open === i ? 'is-open' : ''}`} id={f.id} key={f.id}>

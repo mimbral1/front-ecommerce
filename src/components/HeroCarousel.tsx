@@ -25,7 +25,8 @@ export interface Slide {
   fullImage?: boolean
 }
 
-export default function HeroCarousel({ slides }: { slides: Slide[] }) {
+/** `data-cms-section`: marca del editor visual del CMS (sólo en modo editor). */
+export default function HeroCarousel({ slides, 'data-cms-section': cmsSection }: { slides: Slide[]; 'data-cms-section'?: string }) {
   const [i, setI] = useState(0)
   const [paused, setPaused] = useState(false)
   const n = slides.length
@@ -43,6 +44,7 @@ export default function HeroCarousel({ slides }: { slides: Slide[] }) {
   return (
     <section
       className="carousel"
+      data-cms-section={cmsSection}
       aria-roledescription="carrusel"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}

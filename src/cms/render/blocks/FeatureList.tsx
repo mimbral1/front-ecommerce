@@ -2,6 +2,7 @@ import Icon from '@/components/Icon'
 import type { FeatureListBlock, IconItem } from '../../blocks'
 import { iconName } from '../CmsLink'
 import { useVisibility } from '../useVisibility'
+import { useSectionMark, type SectionMark } from '../../editor/context'
 
 /** Lista lateral con ícono, título y texto (beneficios del crédito). */
 export function CompactList({ items }: { items: IconItem[] }) {
@@ -21,9 +22,9 @@ export function CompactList({ items }: { items: IconItem[] }) {
 }
 
 /** Servicios de la tienda: íconos pequeños en grilla («En tienda»). */
-export function ServicesGrid({ title, items }: { title?: string; items: IconItem[] }) {
+export function ServicesGrid({ title, items, mark }: { title?: string; items: IconItem[]; mark?: SectionMark }) {
   return (
-    <section className="et-services">
+    <section className="et-services" {...mark}>
       {title && <h2 className="section-title">{title}</h2>}
       <div className="et-services__grid">
         {items.map((s) => (
@@ -38,14 +39,15 @@ export function ServicesGrid({ title, items }: { title?: string; items: IconItem
 }
 
 /** Listas de ítems con ícono (beneficios, valores, pasos, servicios…). */
-export default function FeatureListSection({ data }: { data: FeatureListBlock }) {
+export default function FeatureListSection({ data, sectionId }: { data: FeatureListBlock; sectionId?: string }) {
+  const mark = useSectionMark(sectionId)
   const { items: visibleItems } = useVisibility()
   const items = visibleItems(data.items)
 
   switch (data.variant) {
     case 'perks':
       return (
-        <section className="b2bperks">
+        <section className="b2bperks" {...mark}>
           {items.map((p) => (
             <div className="b2bperks__item" key={p.title}>
               <span className="b2bperks__icon"><Icon name={iconName(p.icon)} /></span>
@@ -57,7 +59,7 @@ export default function FeatureListSection({ data }: { data: FeatureListBlock })
       )
     case 'values':
       return (
-        <section className="row">
+        <section className="row" {...mark}>
           {data.title && <h2 className="section-title">{data.title}</h2>}
           <div className="about-values">
             {items.map((v) => (
@@ -72,7 +74,7 @@ export default function FeatureListSection({ data }: { data: FeatureListBlock })
       )
     case 'features':
       return (
-        <section className="features">
+        <section className="features" {...mark}>
           {data.title && <h2 className="section-title">{data.title}</h2>}
           <div className="features__grid">
             {items.map((f) => (
@@ -90,7 +92,7 @@ export default function FeatureListSection({ data }: { data: FeatureListBlock })
       // numerados de Empresas, nombrada con `ariaLabel`.
       if (!data.title) {
         return (
-          <section className="b2b-steps" aria-label={data.ariaLabel}>
+          <section className="b2b-steps" aria-label={data.ariaLabel} {...mark}>
             {items.map((step, index) => (
               <div className="b2b-step" key={step.title}>
                 <span>{index + 1}</span>
@@ -101,7 +103,7 @@ export default function FeatureListSection({ data }: { data: FeatureListBlock })
         )
       }
       return (
-        <section className="row">
+        <section className="row" {...mark}>
           <h2 className="section-title">{data.title}</h2>
           <ol className="gc-steps">
             {items.map((s, i) => (
@@ -117,13 +119,13 @@ export default function FeatureListSection({ data }: { data: FeatureListBlock })
       )
     case 'compact':
       return (
-        <section className="row">
+        <section className="row" {...mark}>
           {data.title && <h2 className="section-title">{data.title}</h2>}
           <CompactList items={items} />
         </section>
       )
     case 'services':
-      return <ServicesGrid title={data.title} items={items} />
+      return <ServicesGrid title={data.title} items={items} mark={mark} />
     default:
       return null
   }

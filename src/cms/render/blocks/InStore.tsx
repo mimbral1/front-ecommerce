@@ -3,6 +3,7 @@ import Icon from '@/components/Icon'
 import type { InStoreBlock } from '../../blocks'
 import { QuickCards } from './LinkCards'
 import { ServicesGrid } from './FeatureList'
+import { useSectionMark } from '../../editor/context'
 
 type Store = { id: string; name: string; addr: string; comuna: string; open: boolean; hours: string }
 
@@ -23,7 +24,8 @@ const STORES: Store[] = [
 ]
 
 /** «Modo en tienda»: tienda elegida, accesos rápidos, servicios y selector de tienda. */
-export default function InStoreSection({ data }: { data: InStoreBlock }) {
+export default function InStoreSection({ data, sectionId }: { data: InStoreBlock; sectionId?: string }) {
+  const mark = useSectionMark(sectionId)
   const [storeId, setStoreId] = useState('s6')
   const [picker, setPicker] = useState(false)
   const [query, setQuery] = useState('')
@@ -36,7 +38,7 @@ export default function InStoreSection({ data }: { data: InStoreBlock }) {
   }, [query])
 
   return (
-    <div className="entienda">
+    <div className="entienda" {...mark}>
       <header className="et-hero">
         <span className="et-hero__eyebrow">Estás en modo en tienda:</span>
         <h1>{store.name}</h1>
