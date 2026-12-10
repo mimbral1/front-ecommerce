@@ -1,0 +1,132 @@
+import type { Product } from '@/types'
+import type { BffHomeSection } from '@/api/types'
+import { products as localProducts } from '@/data/products'
+import { priceFor } from '@/utils/pricing'
+import { useHomeProducts } from '@/hooks/useBffCatalog'
+import { cmsProductSections, type HomeResult } from '@/hooks/useBffHome'
+import ProductCard from '@/components/ProductCard'
+import type { ProductShelfBlock } from '../../blocks'
+import { CmsLink, actionClassName } from '../CmsLink'
+import { useCmsPageData } from '../CmsPageContext'
+import { useVisibility } from '../useVisibility'
+
+/** Productos de la fila/grilla según la fuente (mismas reglas que la home y Ofertas de hoy). */
+function pickProducts(data: ProductShelfBlock, catalog: Product[]): Product[] {
+  const { limit } = data
+  if (data.source === 'offers') {
+    if (data.layout === 'grid') {
+      // Página de ofertas: con precio de oferta, de mayor a menor descuento. Si
+      // la fuente activa no trae ninguna, el catálogo local (pantalla no vacía).
+      const own = catalog.filter((p) => p.retailOffer)
+      const list = (own.length ? own : localProducts.filter((p) => p.retailOffer)).sort(
+        (a, b) => priceFor(b, 1, 'b2c').discount - priceFor(a, 1, 'b2c').discount,
+      )
+      return limit ? list.slice(0, limit) : list
+    }
+    return catalog.filter((p) => p.retailOffer).slice(0, limit ?? 6)
+  }
+  const n = limit ?? 8
+  const featured = catalog.slice(0, n)
+  if (data.source === 'best-sellers') {
+    const best = catalog.filter((p) => p.tags?.includes('Más vendido'))
+    return (best.length ? best.concat(featured) : featured).slice(0, n)
+  }
+  return featured
+}
+
+function ShelfView({ data, catalog, live, cmsSections }: {
+  data: ProductShelfBlock
+  catalog: Product[]
+  live: boolean
+  cmsSections: BffHomeSection[]
+}) {
+  const { visible } = useVisibility()
+
+  // Respaldo de la portada: las vitrinas armadas en el CMS mandan sobre él.
+  if (data.fallbackForCms && cmsSections.length > 0) return null
+
+  if (data.source === 'cms') {
+    return (
+      <>
+        {cmsSections.map((s) => (
+          <section className="row" key={s.id}>
+            <div className="row__head">
+              <h2 className="section-title">{s.title ?? data.title}</h2>
+            </div>
+            <div className="grid">
+              {(s.products ?? []).slice(0, data.limit ?? 8).map((c) => {
+                const p = catalog.find((x) => x.sku === c.sku)
+                return p ? <ProductCard key={p.id} product={p} /> : null
+              })}
+            </div>
+          </section>
+        ))}
+      </>
+    )
+  }
+
+  const products = pickProducts(data, catalog)
+
+  if (data.layout === 'grid') {
+    const footnote = data.footnote && visible(data.footnote.visibility) ? data.footnote : undefined
+    return (
+      <>
+        {products.length ? (
+          <>
+            {data.showCount && <p className="lead">{products.length} {data.countLabel}</p>}
+            <div className="grid">
+              {products.map((p) => (
+                <ProductCard key={p.id} product={p} />
+              ))}
+            </div>
+          </>
+        ) : (
+          <div className="empty">
+            {data.emptyText && <p>{data.emptyText}</p>}
+            {data.emptyAction && (
+              <CmsLink href={data.emptyAction.href} className={actionClassName(data.emptyAction.style)}>
+                {data.emptyAction.label}
+              </CmsLink>
+            )}
+          </div>
+        )}
+        {footnote && (
+          <p className="muted-note">{footnote.text.replace('{fuente}', live ? 'en línea' : 'referenciales')}</p>
+        )}
+      </>
+    )
+  }
+
+  if (!products.length) return null
+  return (
+    <section className="row">
+      <div className="row__head">
+        <h2 className="section-title">{data.title}</h2>
+        {data.more && <CmsLink href={data.more.href} className="row__more">{data.more.label}</CmsLink>}
+      </div>
+      <div className="grid">
+        {products.map((p) => (
+          <ProductCard key={p.id} product={p} />
+        ))}
+      </div>
+    </section>
+  )
+}
+
+/** En la portada: los productos que trajo la home del BFF (una sola llamada). */
+function HomeShelf({ data, home }: { data: ProductShelfBlock; home: HomeResult }) {
+  const cmsSections = home.live ? cmsProductSections(home.home) : []
+  return <ShelfView data={data} catalog={home.products} live={home.live} cmsSections={cmsSections} />
+}
+
+/** Fuera de la portada (Ofertas): el catálogo de la home vía BFF, o el local. */
+function CatalogShelf({ data }: { data: ProductShelfBlock }) {
+  const { data: catalog, live } = useHomeProducts()
+  return <ShelfView data={data} catalog={catalog} live={live} cmsSections={[]} />
+}
+
+/** Fila o grilla de productos (ofertas, destacados, más vendidos, vitrinas del CMS). */
+export default function ProductShelfSection({ data }: { data: ProductShelfBlock }) {
+  const { home } = useCmsPageData()
+  return home ? <HomeShelf data={data} home={home} /> : <CatalogShelf data={data} />
+}
