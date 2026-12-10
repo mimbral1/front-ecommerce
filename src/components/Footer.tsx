@@ -1,18 +1,17 @@
-import FooterServiceStrip from './footer/FooterServiceStrip'
-import FooterNewsletter from './footer/FooterNewsletter'
-import FooterLinksGrid from './footer/FooterLinksGrid'
-import FooterBrandBar from './footer/FooterBrandBar'
-import FooterLegalBar from './footer/FooterLegalBar'
+import CmsBlocks from '@/cms/render/CmsBlocks'
+import { useSiteSettings } from '@/cms/render/SiteSettingsContext'
 
-/** Footer retail: franja de servicio, newsletter, columnas, marca y legal. */
+/**
+ * Footer retail: franja de servicio, newsletter, columnas, marca y legal.
+ * Textos, enlaces y orden vienen de los bloques `footer-*` de la página
+ * `/_sitio` del CMS (zona FOOTER).
+ */
 export default function Footer() {
+  const site = useSiteSettings()
+  const sections = site.sections.filter((s) => s.type.startsWith('footer-'))
   return (
     <footer className="ft">
-      <FooterServiceStrip />
-      <FooterNewsletter />
-      <FooterLinksGrid />
-      <FooterBrandBar />
-      <FooterLegalBar />
+      <CmsBlocks sections={sections} zone="FOOTER" />
     </footer>
   )
 }

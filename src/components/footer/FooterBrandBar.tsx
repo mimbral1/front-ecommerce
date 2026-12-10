@@ -1,17 +1,10 @@
 import { Link } from '@/nav'
-import Icon, { type IconName } from '@/components/Icon'
+import Icon from '@/components/Icon'
+import type { FooterBrandBlock } from '@/cms/blocks'
+import { iconName } from '@/cms/render/CmsLink'
 
-const SOCIAL: { icon: IconName; href: string; label: string }[] = [
-  { icon: 'sparkle', href: 'https://instagram.com', label: 'Instagram' },
-  { icon: 'users', href: 'https://facebook.com', label: 'Facebook' },
-  { icon: 'whatsapp', href: 'https://wa.me/56600600000', label: 'WhatsApp' },
-  { icon: 'bolt', href: 'https://youtube.com', label: 'YouTube' },
-]
-
-const PAY = ['Webpay', 'Tarjetas', 'Transferencia', 'Crédito B2B']
-
-/** Barra de marca: logo + bajada, redes sociales y medios de pago. */
-export default function FooterBrandBar() {
+/** Barra de marca: logo + bajada, redes sociales y medios de pago (bloque `footer-brand`). */
+export default function FooterBrandBar({ data }: { data: FooterBrandBlock }) {
   return (
     <div className="ft-brand">
       <Link to="/" className="ft-brand__id" aria-label="Mimbral inicio">
@@ -20,18 +13,18 @@ export default function FooterBrandBar() {
         </span>
         <span className="ft-brand__name">
           <strong>Mimbral</strong>
-          <span>Construye y mejora tu hogar</span>
+          <span>{data.tagline}</span>
         </span>
       </Link>
 
       <div className="ft-social">
-        {SOCIAL.map((s) => (
-          <a key={s.label} href={s.href} target="_blank" rel="noopener noreferrer" aria-label={s.label}><Icon name={s.icon} /></a>
+        {data.social.map((s) => (
+          <a key={s.label} href={s.href} target="_blank" rel="noopener noreferrer" aria-label={s.label}><Icon name={iconName(s.icon)} /></a>
         ))}
       </div>
 
-      <div className="ft-pay" aria-label="Medios de pago">
-        {PAY.map((p) => <span key={p}>{p}</span>)}
+      <div className="ft-pay" aria-label={data.paymentsLabel}>
+        {data.payments.map((p) => <span key={p}>{p}</span>)}
       </div>
     </div>
   )

@@ -20,10 +20,18 @@ import GiftCardSection from './blocks/GiftCard'
 import InStoreSection from './blocks/InStore'
 import B2BDashboardSection from './blocks/B2BDashboardSection'
 import B2BAccountSection from './blocks/B2BAccount'
+import PatioConstructorBanner from '@/components/PatioConstructorBanner'
+import FooterServiceStrip from '@/components/footer/FooterServiceStrip'
+import FooterNewsletter from '@/components/footer/FooterNewsletter'
+import FooterLinksGrid from '@/components/footer/FooterLinksGrid'
+import FooterBrandBar from '@/components/footer/FooterBrandBar'
+import FooterLegalBar from '@/components/footer/FooterLegalBar'
 
 /**
- * Componente de la tienda para cada tipo de bloque del CMS (contenido de las
- * páginas). Los bloques del encabezado y del pie se suman aparte.
+ * Componente de la tienda para cada tipo de bloque del CMS. Los bloques del
+ * encabezado (`top-bar`, `assist-bar`, `cat-nav`, `mode-banner`) no están
+ * aquí: los dibuja `Header`/`Layout`, entrelazados con lo dinámico (árbol de
+ * categorías, sesión, buscador, menú móvil).
  */
 export const BLOCK_COMPONENTS: { [K in BlockType]?: BlockComponent<K> } = {
   'page-hero': PageHeroSection,
@@ -46,4 +54,10 @@ export const BLOCK_COMPONENTS: { [K in BlockType]?: BlockComponent<K> } = {
   'in-store': InStoreSection,
   'b2b-dashboard': B2BDashboardSection,
   'b2b-account': B2BAccountSection,
+  'patio-banner': PatioConstructorBanner,
+  'footer-service-strip': FooterServiceStrip,
+  'footer-newsletter': FooterNewsletter,
+  'footer-columns': FooterLinksGrid,
+  'footer-brand': FooterBrandBar,
+  'footer-legal': FooterLegalBar,
 }
