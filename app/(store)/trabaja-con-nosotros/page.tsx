@@ -1,5 +1,10 @@
-import CareersPage from '@/views/CareersPage'
+import { getStorefrontPage } from '@/cms/storefront.server'
+import CmsPageView from '@/cms/render/CmsPageView'
 
-export default function Page() {
-  return <CareersPage />
+/** Trabaja con nosotros. Contenido desde el CMS (se refresca cada 30 minutos). */
+export const revalidate = 1800
+
+export default async function Page() {
+  const page = await getStorefrontPage('/trabaja-con-nosotros')
+  return <CmsPageView page={page} />
 }
