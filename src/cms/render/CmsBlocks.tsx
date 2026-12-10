@@ -1,7 +1,8 @@
 'use client'
 import { Fragment, type ComponentType } from 'react'
-import { useApp } from '@/context/AppContext'
 import type { BlockDataByType, BlockType, CmsSection, Zone } from '../blocks'
+import { useAudience, useCmsEditor } from '../editor/context'
+import BlockBoundary from '../editor/BlockBoundary'
 import { isVisibleFor } from './visibility'
 import { BLOCK_COMPONENTS } from './registry'
 
@@ -27,19 +28,23 @@ export function sectionsFor(
  *
  * Sin envoltorio por sección: el CSS de la tienda usa selectores de hijo
  * directo (`.home > section`, `.home > .carousel`), así que cada bloque queda
- * como hijo directo de su contenedor, igual que en las vistas originales.
+ * como hijo directo de su contenedor, igual que en las vistas originales. En
+ * modo editor cada bloque marca su propia raíz (`data-cms-section`) y la
+ * visibilidad usa la audiencia elegida en el OMS.
  */
 export default function CmsBlocks({ sections, zone = 'MAIN' }: { sections: CmsSection[]; zone?: Zone }) {
-  const { mode, customer } = useApp()
-  const list = sectionsFor(sections, zone, mode, Boolean(customer))
+  const { mode, hasSession } = useAudience()
+  const { active: editing } = useCmsEditor()
+  const list = sectionsFor(sections, zone, mode, hasSession)
   return (
     <>
       {list.map((s, i) => {
         const Comp = BLOCK_COMPONENTS[s.type] as unknown as BlockComponent<BlockType> | undefined
         if (!Comp) return null
+        const block = <Comp data={s.data as never} sectionId={s.id} />
         return (
           <Fragment key={s.id ?? `${s.type}-${i}`}>
-            <Comp data={s.data as never} sectionId={s.id} />
+            {editing ? <BlockBoundary sectionId={s.id} type={s.type} resetKey={s.data}>{block}</BlockBoundary> : block}
           </Fragment>
         )
       })}

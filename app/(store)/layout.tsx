@@ -4,6 +4,7 @@ import type { BffCategoryNode } from '@/api/types'
 import { CategoryTreeProvider } from '@/context/CategoryTreeContext'
 import { getSiteSettings } from '@/cms/storefront.server'
 import { SiteSettingsProvider } from '@/cms/render/SiteSettingsContext'
+import CmsEditorProvider from '@/cms/editor/CmsEditorProvider'
 
 /**
  * El árbol de categorías del catálogo se lee en el servidor (BFF, que lo tiene
@@ -13,6 +14,9 @@ import { SiteSettingsProvider } from '@/cms/render/SiteSettingsContext'
  * Los textos y enlaces del encabezado y del pie vienen del CMS (página
  * `/_sitio`); `getSiteSettings` nunca lanza (BFF → última versión guardada →
  * copia incluida).
+ *
+ * `CmsEditorProvider`: modo editor visual (el front OMS abre la tienda en un
+ * iframe con `?cms-editor=1`); fuera de ese modo la tienda queda igual.
  */
 export const revalidate = 600
 
@@ -29,9 +33,11 @@ export default async function StoreLayout({ children }: { children: React.ReactN
   const [tree, site] = await Promise.all([getCategoryTree(), getSiteSettings()])
   return (
     <CategoryTreeProvider initial={tree}>
-      <SiteSettingsProvider page={site}>
-        <StoreShell>{children}</StoreShell>
-      </SiteSettingsProvider>
+      <CmsEditorProvider>
+        <SiteSettingsProvider page={site}>
+          <StoreShell>{children}</StoreShell>
+        </SiteSettingsProvider>
+      </CmsEditorProvider>
     </CategoryTreeProvider>
   )
 }
