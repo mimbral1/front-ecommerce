@@ -1,7 +1,7 @@
-import type { BffCategoryNode } from '@/api/types'
+import type { BffCategoryNode, BffMenuItem } from '@/api/types'
 import { categories as localCategories } from '@/data/products'
 import { categoryTree as localTree } from '@/data/menu'
-import { subcatIconName, type IconName } from '@/components/Icon'
+import { isIconName, subcatIconName, type IconName } from '@/components/Icon'
 
 /**
  * Categoría del menú, ya lista para pintar: nombre, enlace e ícono.
@@ -17,6 +17,9 @@ export interface NavCategory {
   href: string
   icon: IconName
   children: NavCategory[]
+  /** Ítem del menú que no es una categoría: un enlace propio (o, sin `href`, un
+   *  título que sólo agrupa). */
+  custom?: boolean
 }
 
 /**
@@ -55,6 +58,69 @@ export function fromBffTree(tree: BffCategoryNode[]): NavCategory[] {
     children: (n.children ?? []).map((c) => map(c, depth + 1)),
   })
   return tree.map((n) => map(n, 0))
+}
+
+/** `/categoria/<slug>` (también con dominio) → slug; otra dirección → null. */
+function categorySlug(url: string): string | null {
+  const m = url.match(/^(?:https?:\/\/[^/]+)?\/categoria\/([^/?#]+)\/?$/i)
+  if (!m) return null
+  try {
+    return decodeURIComponent(m[1]).toLowerCase()
+  } catch {
+    return null
+  }
+}
+
+/** Direcciones que se pueden poner en el menú (nada de `javascript:` y similares). */
+const isMenuUrl = (url: string) => /^(\/|#|https?:|mailto:|tel:)/i.test(url)
+
+/**
+ * Menú de navegación del CMS (menú `main`) sobre el árbol del catálogo.
+ *
+ * Mandan el orden y los nombres del menú, y lo que no está en él (o está
+ * oculto) no se muestra. Cada ítem se reconoce por `categoryId` o por su `url`
+ * `/categoria/<slug>`; sin hijos, conserva las subcategorías del catálogo. Una
+ * categoría que ya no está activa se omite, y un ítem con otra dirección es un
+ * enlace. Devuelve null si no reconoce ninguna categoría: se usa el catálogo.
+ */
+export function applyMenu(roots: NavCategory[], items: BffMenuItem[]): NavCategory[] | null {
+  const byId = new Map<string, NavCategory>()
+  const bySlug = new Map<string, NavCategory>()
+  for (const c of flattenNavCategories(roots)) {
+    byId.set(c.id, c)
+    if (!bySlug.has(c.slug)) bySlug.set(c.slug, c)
+  }
+  let recognized = 0
+
+  const mapAll = (list: BffMenuItem[]): NavCategory[] =>
+    list.filter((i) => i.isVisible !== false).map(mapItem).filter((n): n is NavCategory => n !== null)
+
+  const mapItem = (item: BffMenuItem): NavCategory | null => {
+    const url = item.url?.trim() ?? ''
+    const slug = categorySlug(url)
+    const category = (item.categoryId ? byId.get(item.categoryId) : undefined) ?? (slug ? bySlug.get(slug) : undefined)
+    const own = item.children ?? []
+    const icon = isIconName(item.icon) ? item.icon : undefined
+    const name = item.label?.trim()
+    if (category) {
+      recognized++
+      return {
+        ...category,
+        id: item.id,
+        name: name || category.name,
+        icon: icon ?? category.icon,
+        children: own.length ? mapAll(own) : category.children,
+      }
+    }
+    if (slug || (item.categoryId && !url) || !name) return null
+    const children = mapAll(own)
+    const href = isMenuUrl(url) ? url : ''
+    if (!href && !children.length) return null
+    return { id: item.id, name, slug: '', href, icon: icon ?? subcatIconName(name), children, custom: true }
+  }
+
+  const menu = mapAll(items)
+  return recognized > 0 ? menu : null
 }
 
 /**
