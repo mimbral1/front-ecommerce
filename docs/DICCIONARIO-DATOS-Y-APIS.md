@@ -318,16 +318,19 @@ Lo devuelve `GET /navigation`. El coordinador junta **dos fuentes**: el menú
 | `menu.items[].id` | Id del item. | Identificador interno. | — |
 | `menu.items[].label` | Texto visible del item. | Lo que se lee en el menú ("Herramientas"). | Editable en el MenuBuilder del backoffice. |
 | `menu.items[].url` | Link del item (p. ej. `/categoria/herramientas`). | A dónde te lleva el clic. **La tienda extrae el slug de aquí** para colgar el subárbol en la categoría correcta. | Rutas del front (`/categoria/:slug`). |
+| `menu.items[].categoryId` | Id de la categoría del catálogo (opcional; manda sobre `url`). | Con qué categoría está conectado el ítem. | `categoryTree[].id`. |
 | `menu.items[].position` | Orden dentro del nivel. | Cuál va primero. | Orden visual del mega-menú. |
 | `menu.items[].isVisible` | boolean. | Si está oculto, no se pinta (permite preparar sin publicar al menú). | Filtrado en `useBffNavigation`. |
-| `menu.items[].children[]` | Items anidados (recursivo, 3 niveles en la práctica). | Las subcategorías y sub-subcategorías del flyout. | Árbol del mega-menú del Header y de la página Categorías. |
+| `menu.items[].children[]` | Items anidados (recursivo, 3 niveles en la práctica). | Las subcategorías y sub-subcategorías del flyout. | Árbol del mega-menú del Header. |
 | `categories[]` | `{id, name, reference}` — categorías raíz del catálogo. | La lista "estructural" de categorías (independiente del menú editorial). | catalog-service vía coordinador. |
 
-> **Cómo lo consume la tienda** (`useBffNavigation`): convierte `menu.items` al
-> árbol `{slugCategoría → subcategorías}`. Los *tiles* de categoría (íconos,
-> descripciones) siguen siendo diseño local; **lo editorial — qué links cuelgan
-> de cada categoría — lo controla marketing**. Sin menú publicado, el árbol
-> local de la maqueta queda intacto.
+> **Cómo lo consume la tienda** (`useBffNavigation`): aplica `menu.items` sobre
+> el árbol del catálogo, sólo en el encabezado (mega-menú, barra de categorías y
+> menú del teléfono): **orden, nombres, lo oculto y las subsecciones los controla
+> marketing**. La página Categorías, las migas y los filtros usan siempre el
+> árbol completo. Sin menú, o si no tiene ninguna categoría reconocible, se
+> muestra el árbol del catálogo. La regla completa: `CONTRATOS-BFF.md`,
+> «Contenido publicado».
 
 ### 5.13-ter Auth y contexto comercial (fachada) — campos de entrada y salida
 

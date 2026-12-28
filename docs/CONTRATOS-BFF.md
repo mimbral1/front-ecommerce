@@ -162,6 +162,45 @@ Leyenda: ✅ existe y está cableado · 🟡 existe, aún sin UI · ❌ falta en
 | `GET /landings/:slug` | `GET /content/landings/:slug` · `GET /content/pages/:slug` · `GET /content/banners` | 🟡 |
 | navegación/menús | `GET /navigation` | ✅ `navigation.api.ts` + `useBffNavigation` (Header y CategoriesPage; árbol local como fallback) |
 
+**Bloques con productos e imágenes propios.** Los tipos y campos están en
+`src/cms/blocks.ts`; aquí, lo que no se ve en el tipo:
+
+- `product-shelf` con `source: "manual"` (SKUs elegidos a mano) o
+  `"collection"` (los de una colección; `skus` llega resuelto desde el CMS) y
+  `product-highlight` (un SKU) muestran **sus** productos, en el orden de
+  `skus`, máximo 20. Salen de `GET /home → sections[].products`; los que falten
+  (otra página, o un borrador del editor) se piden a
+  `GET /products/cards?skus=a,b`, que devuelve `BffProductCard[]` en ese orden y
+  omite los que no existen. Sin ninguno, el cliente no ve el bloque: no se
+  rellena con otros. Con `manual`, `limit` no se usa.
+- Esas secciones **no** cuentan como vitrinas del CMS (`source: "cms"`): no se
+  repiten ahí ni apagan las filas con `fallbackForCms`.
+- `image-banner`: va en el ancho del contenido (sólo el carrusel principal llega
+  a los bordes). Medidas: grande 2000×604 y teléfono 800×600; pequeño 2000×400 y
+  teléfono 800×400. La imagen de teléfono se usa hasta 540 px; sin ella ni
+  texto, se conserva la proporción de escritorio. La diapositiva entera es el
+  enlace a `href`.
+
+**Menú de navegación** (`menu` de `GET /navigation`): `applyMenu`
+(`src/lib/categoryTree.ts`) lo aplica sobre el árbol del catálogo **sólo en el
+encabezado** (mega-menú, barra de categorías y menú del teléfono).
+
+- Un ítem es una categoría si su `categoryId` es el id de una categoría activa
+  de `categoryTree` o si su `url` es **`/categoria/<slug>`** (`slug` de
+  `categoryTree`, en cualquier nivel: la ruta no lleva a la categoría madre).
+- Mandan el orden y los nombres del menú; lo oculto o ausente no se muestra. Sin
+  hijos, conserva las subcategorías del catálogo; con hijos, sólo esos.
+- Categoría que ya no está activa: se omite. Otra `url`: enlace. Sin `url` ni
+  categoría, pero con hijos: título que agrupa.
+- Sin menú, con error o sin ninguna categoría reconocible: el árbol del catálogo.
+
+**Editor visual (iframe).** El protocolo está en `src/cms/editor/protocol.ts`:
+`ready` lleva `features` (lo que esta tienda sabe dibujar: tipos de bloque,
+`product-shelf:manual`, `product-shelf:collection` y `menu`), y el mensaje
+`menu` `{ items, open }` muestra el borrador del menú (`items: null` = lo
+publicado) y lo abre. Requiere `CMS_EDITOR_ORIGINS` y
+`NEXT_PUBLIC_CMS_EDITOR_ORIGINS` al construir (ver `.env.example`).
+
 ### SEO
 | metadata / schema.org / sitemap | `GET /seo/meta` · `GET /seo/structured-data/product/:slug` · `GET /sitemap.xml` · `GET /robots.txt` | 🟡 |
 

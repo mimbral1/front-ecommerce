@@ -6,12 +6,14 @@ import { CmsEditorContext, type CmsEditorValue } from './context'
 import CmsEditorOverlay, { type ScrollRequest } from './CmsEditorOverlay'
 import {
   EDITOR_QUERY_PARAM,
+  STORE_FEATURES,
   STORE_SOURCE,
   editorOrigins,
   normalizeSlug,
   parseOmsMessage,
   type EditorAction,
   type EditorAudience,
+  type EditorMenu,
   type StoreMessage,
 } from './protocol'
 
@@ -51,6 +53,7 @@ export default function CmsEditorProvider({ children }: { children: ReactNode })
   const [active, setActive] = useState(false)
   const [drafts, setDrafts] = useState<Record<string, StorefrontPage>>({})
   const [audience, setAudience] = useState<EditorAudience | null>(null)
+  const [menu, setMenu] = useState<EditorMenu | null>(null)
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [scrollRequest, setScrollRequest] = useState<ScrollRequest | null>(null)
   const [pageSlug, setPageSlug] = useState<string | null>(null)
@@ -105,6 +108,9 @@ export default function CmsEditorProvider({ children }: { children: ReactNode })
         case 'audience':
           setAudience(message.audience)
           break
+        case 'menu':
+          setMenu(message.menu)
+          break
       }
     }
     window.addEventListener('message', onMessage)
@@ -121,7 +127,7 @@ export default function CmsEditorProvider({ children }: { children: ReactNode })
       const key = `${path}|${slug ?? ''}`
       if (key === lastReadyRef.current) return
       lastReadyRef.current = key
-      post({ source: STORE_SOURCE, type: 'ready', path, slug })
+      post({ source: STORE_SOURCE, type: 'ready', path, slug, features: STORE_FEATURES })
     }, 0)
     return () => window.clearTimeout(timer)
   }, [active, pathname, pageSlug, post])
@@ -146,8 +152,8 @@ export default function CmsEditorProvider({ children }: { children: ReactNode })
   }, [drafts])
 
   const value = useMemo<CmsEditorValue>(
-    () => ({ active, drafts, audience, registerPage }),
-    [active, drafts, audience, registerPage],
+    () => ({ active, drafts, audience, menu, registerPage }),
+    [active, drafts, audience, menu, registerPage],
   )
 
   return (
@@ -155,7 +161,8 @@ export default function CmsEditorProvider({ children }: { children: ReactNode })
       {children}
       {active && (
         <CmsEditorOverlay
-          selectedId={selectedId}
+          // Con el menú abierto encima, el contorno del bloque taparía el menú.
+          selectedId={menu?.open ? null : selectedId}
           scrollRequest={scrollRequest}
           layoutKey={value}
           typeOf={typeOf}

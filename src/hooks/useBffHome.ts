@@ -19,7 +19,7 @@ import { products as mockProducts } from '@/data/products'
 export interface HomeResult {
   /** Página cruda del BFF (null en modo maqueta o ante fallo). */
   home: BffHome | null
-  /** Productos de todas las secciones, adaptados al tipo del front. */
+  /** Productos de las vitrinas del CMS, adaptados al tipo del front. */
   products: Product[]
   /** true si los datos vienen del BFF. */
   live: boolean
@@ -34,11 +34,7 @@ export function useBffHome(initial?: BffHome | null): HomeResult {
   const seeded = initial
     ? {
         home: initial,
-        products: (() => {
-          const items = initial.sections.flatMap((s) => s.products ?? []).map((c) => cardToProduct(c))
-          registerProducts(items)
-          return items.length > 0 ? items : mockProducts
-        })(),
+        products: catalogProducts(initial),
         live: true,
         loading: false,
       }
@@ -58,11 +54,9 @@ export function useBffHome(initial?: BffHome | null): HomeResult {
     fetchHome()
       .then((home) => {
         if (cancelled) return
-        const items = home.sections.flatMap((s) => s.products ?? []).map((c) => cardToProduct(c))
-        registerProducts(items)
         setState({
           home,
-          products: items.length > 0 ? items : mockProducts,
+          products: catalogProducts(home),
           live: true,
           loading: false,
         })
@@ -96,7 +90,7 @@ const HERO_FALLBACK_BG = 'linear-gradient(120deg,#16253f,#284270)'
  * (`f_auto,q_auto`): un banner de 2000 px baja de ~400 KB a ~150 KB. Una URL
  * que no es de Cloudinary se usa tal cual.
  */
-function optimizedImage(url: string | null | undefined): string | undefined {
+export function optimizedImage(url: string | null | undefined): string | undefined {
   if (!url) return undefined
   const mark = '/image/upload/'
   const i = url.indexOf(mark)
@@ -160,10 +154,38 @@ export function cmsSlides(home: BffHome | null): Slide[] {
   return slides
 }
 
-/** Secciones CMS que traen productos (carruseles/destacados armados por marketing). */
+/**
+ * ¿La sección dibuja sus propios productos (vitrina manual o de colección,
+ * producto destacado)? El BFF también les completa `products`.
+ */
+function hasOwnProducts(s: BffHomeSection): boolean {
+  if (s.type === 'product-highlight') return true
+  return s.type === 'product-shelf' && (s.data?.source === 'manual' || s.data?.source === 'collection')
+}
+
+/**
+ * Vitrinas armadas en el CMS (las que dibuja `product-shelf` con `source: cms`).
+ * No incluye las secciones que ya muestran sus propios productos: se repetirían
+ * y, además, apagarían las filas de respaldo (`fallbackForCms`).
+ */
 export function cmsProductSections(home: BffHome | null): BffHomeSection[] {
   if (!home) return []
-  return home.sections.filter((s) => (s.products?.length ?? 0) > 0)
+  return home.sections.filter((s) => (s.products?.length ?? 0) > 0 && !hasOwnProducts(s))
+}
+
+/**
+ * Productos con que se arman las filas de ofertas, destacados y más vendidos:
+ * los de las vitrinas del CMS; si no hay, los demás de la portada (productos
+ * reales antes que los de ejemplo). Deja registrados todos los que llegaron,
+ * para que el carro y las fichas los encuentren.
+ */
+function catalogProducts(home: BffHome): Product[] {
+  const toProducts = (sections: BffHomeSection[]) => sections.flatMap((s) => s.products ?? []).map((c) => cardToProduct(c))
+  const all = toProducts(home.sections)
+  registerProducts(all)
+  const fromCms = toProducts(cmsProductSections(home))
+  if (fromCms.length) return fromCms
+  return all.length ? all : mockProducts
 }
 
 /**

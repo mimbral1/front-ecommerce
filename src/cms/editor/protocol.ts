@@ -7,9 +7,19 @@
  *  - Todos los mensajes van con `window.postMessage(obj, origenDestino)` y
  *    llevan `obj.source` y `obj.type`. Nunca se usa `'*'` como destino.
  *  - Tienda → OMS (`source: 'mimbral-tienda'`): `ready`, `select`, `action`.
- *  - OMS → tienda (`source: 'mimbral-oms-cms'`): `draft`, `select`, `audience`.
+ *  - OMS → tienda (`source: 'mimbral-oms-cms'`): `draft`, `select`,
+ *    `audience`, `menu`.
  */
-import type { BlockMode, BlockSession, BlockType, CmsSection, StorefrontPage, Zone } from '../blocks'
+import type { BffMenuItem } from '@/api/types'
+import {
+  BLOCK_TYPES,
+  type BlockMode,
+  type BlockSession,
+  type BlockType,
+  type CmsSection,
+  type StorefrontPage,
+  type Zone,
+} from '../blocks'
 
 export const STORE_SOURCE = 'mimbral-tienda'
 export const OMS_SOURCE = 'mimbral-oms-cms'
@@ -19,6 +29,22 @@ export const EDITOR_QUERY_PARAM = 'cms-editor'
 
 /** Atributo con que se marca la raíz de cada bloque en modo editor. */
 export const SECTION_ATTR = 'data-cms-section'
+
+/** Marca de los controles que en modo editor siguen funcionando: sus clics no
+ *  se bloquean ni seleccionan (barra de acciones, flechas de un carrusel). */
+export const EDITOR_UI_ATTR = 'data-cmsed-ui'
+
+/**
+ * Lo que esta tienda sabe dibujar: los tipos de bloque, las fuentes nuevas de
+ * `product-shelf` y el menú de navegación (mensaje `menu`). Va en `ready` para que el OMS avise cuando la tienda
+ * publicada todavía no muestra un bloque; un OMS anterior ignora el campo.
+ */
+export const STORE_FEATURES: readonly string[] = [
+  ...BLOCK_TYPES,
+  'product-shelf:manual',
+  'product-shelf:collection',
+  'menu',
+]
 
 export type EditorAction = 'up' | 'down' | 'duplicate' | 'toggle' | 'remove' | 'add-after'
 
@@ -30,16 +56,25 @@ export interface EditorAudience {
 // ------------------------------------------------------------ tienda → OMS
 
 export type StoreMessage =
-  | { source: typeof STORE_SOURCE; type: 'ready'; path: string; slug: string | null }
+  | { source: typeof STORE_SOURCE; type: 'ready'; path: string; slug: string | null; features?: readonly string[] }
   | { source: typeof STORE_SOURCE; type: 'select'; sectionId: string }
   | { source: typeof STORE_SOURCE; type: 'action'; action: EditorAction; sectionId: string }
 
 // ------------------------------------------------------------ OMS → tienda
 
+/** Vista previa del menú de navegación. */
+export interface EditorMenu {
+  /** Borrador del menú `main`, en el orden en que se muestra (null = lo publicado). */
+  items: BffMenuItem[] | null
+  /** Abrir el mega-menú (escritorio) o el menú del teléfono. */
+  open: boolean
+}
+
 export type OmsMessage =
   | { type: 'draft'; page: StorefrontPage }
   | { type: 'select'; sectionId: string | null }
   | { type: 'audience'; audience: EditorAudience }
+  | { type: 'menu'; menu: EditorMenu }
 
 /**
  * Orígenes del front OMS que pueden abrir la tienda en modo editor
@@ -94,6 +129,25 @@ function draftPage(value: unknown): StorefrontPage | null {
   }
 }
 
+const text = (v: unknown): string | null => (typeof v === 'string' || typeof v === 'number' ? String(v) : null)
+
+/** Ítems del menú del borrador (hasta `depth` niveles; lo que no es un ítem se descarta). */
+function menuItems(value: unknown, prefix = 'm', depth = 4): BffMenuItem[] {
+  if (!Array.isArray(value) || depth === 0) return []
+  return value.filter(isObject).map((raw, i) => {
+    const id = text(raw.id) ?? `${prefix}-${i}`
+    return {
+      id,
+      label: text(raw.label) ?? '',
+      url: text(raw.url),
+      categoryId: text(raw.categoryId),
+      icon: text(raw.icon),
+      isVisible: raw.isVisible !== false,
+      children: menuItems(raw.children, id, depth - 1),
+    }
+  })
+}
+
 /** Mensaje del OMS ya validado (o null si no es del protocolo). */
 export function parseOmsMessage(data: unknown): OmsMessage | null {
   if (!isObject(data) || data.source !== OMS_SOURCE) return null
@@ -113,6 +167,11 @@ export function parseOmsMessage(data: unknown): OmsMessage | null {
         return { type: 'audience', audience: { mode: data.mode, session: data.session } }
       }
       return null
+    case 'menu':
+      return {
+        type: 'menu',
+        menu: { items: Array.isArray(data.items) ? menuItems(data.items) : null, open: data.open === true },
+      }
     default:
       return null
   }

@@ -1,15 +1,22 @@
+import type { ReactNode } from 'react'
 import type { Product } from '@/types'
 import type { BffHomeSection } from '@/api/types'
 import { products as localProducts } from '@/data/products'
 import { priceFor } from '@/utils/pricing'
 import { useHomeProducts } from '@/hooks/useBffCatalog'
 import { cmsProductSections, type HomeResult } from '@/hooks/useBffHome'
+import { cleanSkus, useSkuProducts } from '@/hooks/useSkuProducts'
 import ProductCard from '@/components/ProductCard'
+import { ProductGridSkeleton } from '@/components/Skeleton'
 import type { ProductShelfBlock } from '../../blocks'
 import { CmsLink, actionClassName } from '../CmsLink'
 import { useCmsPageData } from '../CmsPageContext'
 import { useVisibility } from '../useVisibility'
 import { useSectionMark, type SectionMark } from '../../editor/context'
+import EditorGap from '../../editor/EditorGap'
+
+/** Máximo de productos de una vitrina manual o de colección (contrato con el CMS). */
+const MAX_OWN_PRODUCTS = 20
 
 /** Productos de la fila/grilla según la fuente (mismas reglas que la home y Ofertas de hoy). */
 function pickProducts(data: ProductShelfBlock, catalog: Product[]): Product[] {
@@ -33,6 +40,56 @@ function pickProducts(data: ProductShelfBlock, catalog: Product[]): Product[] {
     return (best.length ? best.concat(featured) : featured).slice(0, n)
   }
   return featured
+}
+
+function ProductGrid({ products }: { products: Product[] }) {
+  return (
+    <div className="grid">
+      {products.map((p) => (
+        <ProductCard key={p.id} product={p} />
+      ))}
+    </div>
+  )
+}
+
+/** Fila con su título y «Ver todo». */
+function ShelfRow({ data, mark, children }: { data: ProductShelfBlock; mark: SectionMark; children: ReactNode }) {
+  return (
+    <section className="row" {...mark}>
+      <div className="row__head">
+        <h2 className="section-title">{data.title}</h2>
+        {data.more && <CmsLink href={data.more.href} className="row__more">{data.more.label}</CmsLink>}
+      </div>
+      {children}
+    </section>
+  )
+}
+
+/**
+ * Vitrina con sus propios productos (`source` manual o collection), en el orden
+ * de `skus`. Si no hay ninguno que mostrar, el cliente no ve la vitrina: nunca
+ * se rellena con otros productos.
+ */
+function OwnShelf({ data, home, mark }: { data: ProductShelfBlock; home?: HomeResult; mark: SectionMark }) {
+  const isCollection = data.source === 'collection'
+  const max = isCollection ? Math.min(data.limit || MAX_OWN_PRODUCTS, MAX_OWN_PRODUCTS) : MAX_OWN_PRODUCTS
+  const skus = cleanSkus(data.skus, max)
+  const { products, loading, failed } = useSkuProducts(skus, home)
+
+  if (!products.length && !loading) {
+    return (
+      <EditorGap mark={mark}>
+        {failed ? 'No se pudieron cargar los productos de la vitrina.'
+          : skus.length ? 'Los productos elegidos no están en el catálogo de la tienda.'
+          : isCollection ? 'Vitrina sin productos: elige una colección que tenga productos.'
+          : 'Vitrina sin productos: elige los productos.'}
+      </EditorGap>
+    )
+  }
+  const grid = products.length ? <ProductGrid products={products} /> : <ProductGridSkeleton count={skus.length} />
+  // En grilla no va el título: lo pone la cabecera de la página.
+  if (data.layout === 'grid') return <div {...mark}>{grid}</div>
+  return <ShelfRow data={data} mark={mark}>{grid}</ShelfRow>
 }
 
 function ShelfView({ data, catalog, live, cmsSections, mark }: {
@@ -101,17 +158,9 @@ function ShelfView({ data, catalog, live, cmsSections, mark }: {
 
   if (!products.length) return null
   return (
-    <section className="row" {...mark}>
-      <div className="row__head">
-        <h2 className="section-title">{data.title}</h2>
-        {data.more && <CmsLink href={data.more.href} className="row__more">{data.more.label}</CmsLink>}
-      </div>
-      <div className="grid">
-        {products.map((p) => (
-          <ProductCard key={p.id} product={p} />
-        ))}
-      </div>
-    </section>
+    <ShelfRow data={data} mark={mark}>
+      <ProductGrid products={products} />
+    </ShelfRow>
   )
 }
 
@@ -127,9 +176,10 @@ function CatalogShelf({ data, mark }: { data: ProductShelfBlock; mark: SectionMa
   return <ShelfView data={data} catalog={catalog} live={live} cmsSections={[]} mark={mark} />
 }
 
-/** Fila o grilla de productos (ofertas, destacados, más vendidos, vitrinas del CMS). */
+/** Fila o grilla de productos (ofertas, destacados, más vendidos, vitrinas del CMS, elegidos a mano o de una colección). */
 export default function ProductShelfSection({ data, sectionId }: { data: ProductShelfBlock; sectionId?: string }) {
   const mark = useSectionMark(sectionId)
   const { home } = useCmsPageData()
+  if (data.source === 'manual' || data.source === 'collection') return <OwnShelf data={data} home={home} mark={mark} />
   return home ? <HomeShelf data={data} home={home} mark={mark} /> : <CatalogShelf data={data} mark={mark} />
 }

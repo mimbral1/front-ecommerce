@@ -3,7 +3,7 @@ import { createContext, useContext, useEffect } from 'react'
 import { useApp } from '@/context/AppContext'
 import type { BlockMode, StorefrontPage } from '../blocks'
 import { SITE_PATH } from '../paginas'
-import { SECTION_ATTR, normalizeSlug, type EditorAudience } from './protocol'
+import { SECTION_ATTR, normalizeSlug, type EditorAudience, type EditorMenu } from './protocol'
 
 /**
  * Estado del modo editor que leen los bloques de la tienda. Fuera del modo
@@ -16,13 +16,15 @@ export interface CmsEditorValue {
   drafts: Readonly<Record<string, StorefrontPage>>
   /** Audiencia elegida en el OMS (null = la sesión real). */
   audience: EditorAudience | null
+  /** Vista previa del menú de navegación que pidió el OMS (null = no la pidió). */
+  menu: EditorMenu | null
   /** La página dibujada (`page`) o el encabezado/pie (`site`) se anuncian al editor. */
   registerPage: (kind: 'page' | 'site', page: StorefrontPage) => () => void
 }
 
 const noop = () => () => {}
 
-export const INACTIVE: CmsEditorValue = { active: false, drafts: {}, audience: null, registerPage: noop }
+export const INACTIVE: CmsEditorValue = { active: false, drafts: {}, audience: null, menu: null, registerPage: noop }
 
 export const CmsEditorContext = createContext<CmsEditorValue>(INACTIVE)
 

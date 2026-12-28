@@ -1,13 +1,13 @@
 import StoreShell from '../StoreShell'
 import { fetchNavigation } from '@/api/navigation.api'
-import type { BffCategoryNode } from '@/api/types'
+import type { BffNavigation } from '@/api/types'
 import { CategoryTreeProvider } from '@/context/CategoryTreeContext'
 import { getSiteSettings } from '@/cms/storefront.server'
 import { SiteSettingsProvider } from '@/cms/render/SiteSettingsContext'
 import CmsEditorProvider from '@/cms/editor/CmsEditorProvider'
 
 /**
- * El árbol de categorías del catálogo se lee en el servidor (BFF, que lo tiene
+ * El árbol de categorías del catálogo y el menú de navegación del CMS se leen en el servidor (BFF, que lo tiene
  * cacheado en Redis) para que el header, la barra de categorías y la portada
  * salgan ya con las categorías reales en el HTML. Se revalida cada 10 minutos.
  *
@@ -20,19 +20,19 @@ import CmsEditorProvider from '@/cms/editor/CmsEditorProvider'
  */
 export const revalidate = 600
 
-async function getCategoryTree(): Promise<BffCategoryNode[] | null> {
+async function getNavigation(): Promise<BffNavigation | null> {
   try {
     const nav = await fetchNavigation()
-    return nav.categoryTree?.length ? nav.categoryTree : null
+    return nav.categoryTree?.length ? nav : null
   } catch {
     return null
   }
 }
 
 export default async function StoreLayout({ children }: { children: React.ReactNode }) {
-  const [tree, site] = await Promise.all([getCategoryTree(), getSiteSettings()])
+  const [nav, site] = await Promise.all([getNavigation(), getSiteSettings()])
   return (
-    <CategoryTreeProvider initial={tree}>
+    <CategoryTreeProvider initial={nav?.categoryTree} initialMenu={nav?.menu?.items}>
       <CmsEditorProvider>
         <SiteSettingsProvider page={site}>
           <StoreShell>{children}</StoreShell>

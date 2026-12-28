@@ -82,7 +82,8 @@ La integración está en dos capas: **`src/lib/`** (fundaciones) y **`src/api/`*
 | Pantalla | Hook | Endpoint del BFF | Fallback |
 | --- | --- | --- | --- |
 | `HomePage` | `useBffHome()` | `GET /home` (contenido CMS: hero/secciones/banners + productos) | maqueta local completa |
-| `Header` / `CategoriesPage` | `useBffNavigation()` | `GET /navigation` (menú `main` del CMS) | `categoryTree` local |
+| `Header` | `useBffNavigation()` | `GET /navigation` (menú `main` del CMS sobre el árbol del catálogo) | árbol del catálogo, o el local |
+| `CategoriesPage` | `useCategoryTree()` | `GET /navigation` (`categoryTree`) | `categoryTree` local |
 | `CategoryPage` | `useCategoryProducts(id, slug)` | `GET /categories/:slug` | `productsByCategory()` |
 | `SearchPage` | `useSearchProducts(q)` | `GET /search?q=` | filtro local |
 | `ProductPage` | `useProductDetail(id)` | `GET /products/:slug` | registro → mock |
