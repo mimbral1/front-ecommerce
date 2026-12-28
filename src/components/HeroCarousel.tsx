@@ -1,8 +1,8 @@
-import { useEffect, useState } from 'react'
 import { Link } from '@/nav'
 import { getProduct } from '@/data/products'
+import { slideProps, useCarousel } from '@/hooks/useCarousel'
+import CarouselControls from './CarouselControls'
 import ProductImage from './ProductImage'
-import Icon from './Icon'
 import { formatCLP } from '@/utils/format'
 
 export interface Slide {
@@ -27,35 +27,21 @@ export interface Slide {
 
 /** `data-cms-section`: marca del editor visual del CMS (sólo en modo editor). */
 export default function HeroCarousel({ slides, 'data-cms-section': cmsSection }: { slides: Slide[]; 'data-cms-section'?: string }) {
-  const [i, setI] = useState(0)
-  const [paused, setPaused] = useState(false)
   const n = slides.length
-
-  useEffect(() => {
-    if (n <= 1 || paused) return
-    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
-    if (reduce) return
-    const t = setInterval(() => setI((v) => (v + 1) % n), 5500)
-    return () => clearInterval(t)
-  }, [n, paused])
-
-  const go = (d: number) => setI((v) => (v + d + n) % n)
+  const { index, go, setIndex, rootProps } = useCarousel(n)
 
   return (
     <section
       className="carousel"
       data-cms-section={cmsSection}
       aria-roledescription="carrusel"
-      onMouseEnter={() => setPaused(true)}
-      onMouseLeave={() => setPaused(false)}
-      onFocusCapture={() => setPaused(true)}
-      onBlurCapture={() => setPaused(false)}
+      {...rootProps}
     >
-      <div className="carousel__track" style={{ transform: `translateX(-${i * 100}%)` }}>
+      <div className="carousel__track" style={{ transform: `translateX(-${index * 100}%)` }}>
         {slides.map((s, idx) => {
           if (s.fullImage && s.imageUrl) {
             return (
-              <Link to={s.ctaTo} className="slide slide--banner" key={s.id} aria-label={s.imageAlt ?? s.title}>
+              <Link to={s.ctaTo} className="slide slide--banner" key={s.id} aria-label={s.imageAlt ?? s.title} {...slideProps(idx, index)}>
                 <img
                   src={s.imageUrl}
                   alt={s.imageAlt ?? s.title}
@@ -68,7 +54,7 @@ export default function HeroCarousel({ slides, 'data-cms-section': cmsSection }:
           }
           const product = s.productId ? getProduct(s.productId) : undefined
           return (
-            <div className="slide" key={s.id} style={{ background: s.bg }}>
+            <div className="slide" key={s.id} style={{ background: s.bg }} {...slideProps(idx, index)}>
               <div className="slide__content">
                 <span className="slide__eyebrow">{s.eyebrow}</span>
                 <h2 className="slide__title">{s.title}</h2>
@@ -96,26 +82,7 @@ export default function HeroCarousel({ slides, 'data-cms-section': cmsSection }:
         })}
       </div>
 
-      {n > 1 && (
-        <>
-          <button className="carousel__nav carousel__nav--prev" onClick={() => go(-1)} aria-label="Anterior">
-            <Icon name="chevron" size={22} className="carousel__chev carousel__chev--prev" />
-          </button>
-          <button className="carousel__nav carousel__nav--next" onClick={() => go(1)} aria-label="Siguiente">
-            <Icon name="chevron" size={22} className="carousel__chev" />
-          </button>
-          <div className="carousel__dots">
-            {slides.map((s, idx) => (
-              <button
-                key={s.id}
-                className={`carousel__dot ${idx === i ? 'is-active' : ''}`}
-                onClick={() => setI(idx)}
-                aria-label={`Ir al slide ${idx + 1}`}
-              />
-            ))}
-          </div>
-        </>
-      )}
+      <CarouselControls n={n} index={index} go={go} setIndex={setIndex} />
     </section>
   )
 }

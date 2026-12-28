@@ -14,6 +14,8 @@ import BrandStripSection from './blocks/BrandStrip'
 import CategoryGridSection from './blocks/CategoryGrid'
 import ProductShelfSection from './blocks/ProductShelf'
 import BannerStripSection from './blocks/BannerStrip'
+import ImageBannerSection from './blocks/ImageBanner'
+import ProductHighlightSection from './blocks/ProductHighlight'
 import LegalDocSection from './blocks/LegalDoc'
 import CreditRequestSection from './blocks/CreditRequest'
 import GiftCardSection from './blocks/GiftCard'
@@ -48,6 +50,8 @@ export const BLOCK_COMPONENTS: { [K in BlockType]?: BlockComponent<K> } = {
   'category-grid': CategoryGridSection,
   'product-shelf': ProductShelfSection,
   'banner-strip': BannerStripSection,
+  'image-banner': ImageBannerSection,
+  'product-highlight': ProductHighlightSection,
   'legal-doc': LegalDocSection,
   'credit-request': CreditRequestSection,
   'gift-card': GiftCardSection,

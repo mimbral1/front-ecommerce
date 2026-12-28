@@ -245,7 +245,11 @@ export interface BffOrderDetail extends BffOrderSummary {
 export interface BffMenuItem {
   id: string
   label: string
+  /** Ruta de la tienda (`/categoria/<slug>`, `/ofertas`) o dirección completa. */
   url?: string | null
+  /** Id de la categoría del catálogo (el mismo de `categoryTree[].id`). */
+  categoryId?: string | null
+  icon?: string | null
   position?: number
   isVisible?: boolean
   children?: BffMenuItem[]

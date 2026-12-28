@@ -1,6 +1,6 @@
 'use client'
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react'
-import { SECTION_ATTR, type EditorAction } from './protocol'
+import { EDITOR_UI_ATTR as UI_ATTR, SECTION_ATTR, type EditorAction } from './protocol'
 
 /** Pedido de llevar un bloque a la vista (un objeto nuevo por cada `select` del OMS). */
 export type ScrollRequest = { sectionId: string }
@@ -16,9 +16,6 @@ interface Props {
 }
 
 type Box = { top: number; left: number; width: number; height: number }
-
-/** Marca de la interfaz del editor: sus clics no se bloquean ni seleccionan. */
-const UI_ATTR = 'data-cmsed-ui'
 
 const ACTIONS: Array<{ action: EditorAction; label: string; title: string }> = [
   { action: 'up', label: '↑', title: 'Subir' },

@@ -157,6 +157,11 @@ const SUBCAT_ICONS: [RegExp, IconName][] = [
   [/accesorio|vari/, 'tag'],
 ]
 
+/** ¿Es el nombre de un ícono de la tienda? (los del CMS son texto libre) */
+export function isIconName(name: string | null | undefined): name is IconName {
+  return Boolean(name) && Object.prototype.hasOwnProperty.call(paths, name as string)
+}
+
 export function subcatIconName(name: string, fallback: IconName = 'tag'): IconName {
   const n = name.toLowerCase()
   for (const [re, icon] of SUBCAT_ICONS) if (re.test(n)) return icon

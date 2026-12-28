@@ -169,9 +169,18 @@ export interface ProductShelfBlock {
   title: string
   more?: ActionLink
   /** offers = con descuento; featured = destacados; best-sellers = más
-   *  vendidos; cms = vitrinas armadas en el CMS (home). */
-  source: 'offers' | 'featured' | 'best-sellers' | 'cms'
+   *  vendidos; cms = vitrinas armadas en el CMS (home); manual = los de `skus`;
+   *  collection = los de una colección del CMS. */
+  source: 'offers' | 'featured' | 'best-sellers' | 'cms' | 'manual' | 'collection'
+  /** Productos de la vitrina, en este orden (máximo 20). Con `manual` los elige
+   *  quien edita; con `collection` los pone el CMS al publicar (o el OMS en el
+   *  borrador que manda al editor). */
+  skus?: string[]
+  /** Con `collection`: id del componente PRODUCT_COLLECTION de cms-service. La
+   *  tienda no lo resuelve: usa `skus`. */
+  collectionId?: string
   layout?: 'row' | 'grid'
+  /** Con `manual` no se usa: se muestran todos los elegidos. */
   limit?: number
   /** Muestra «N productos en oferta» sobre la grilla. */
   showCount?: boolean
@@ -184,6 +193,37 @@ export interface ProductShelfBlock {
   /** Respaldo de la portada: sólo se muestra si marketing NO armó vitrinas en
    *  el CMS (las vitrinas `source: 'cms'` mandan sobre estas filas). */
   fallbackForCms?: boolean
+}
+
+/** «Banner con imagen». Sin `title` de primer nivel: el BFF lo tomaría por el
+ *  hero de la portada. */
+export interface ImageBannerBlock {
+  /** Alto: large = 2000×604; small = 2000×400 (en el teléfono, 800×600 y 800×400). */
+  size: 'large' | 'small'
+  /** standard = imagen completa, con el texto (si hay) encima; floating = texto
+   *  en una tarjeta sobre la imagen; fixed = texto en una columna al lado. */
+  layout: 'standard' | 'floating' | 'fixed'
+  /** Más de una = carrusel. */
+  slides: Array<{
+    imageUrl: string
+    /** Imagen para el teléfono (hasta 540 px de ancho). */
+    mobileImageUrl?: string
+    alt: string
+    href: string
+    eyebrow?: string
+    title?: string
+    text?: string
+    ctaLabel?: string
+  } & Visible>
+}
+
+/** «Producto destacado»: un producto en grande. */
+export interface ProductHighlightBlock {
+  title?: string
+  /** Un solo SKU. */
+  skus: string[]
+  /** Texto del botón que lleva a la ficha (por defecto, «Ver producto»). */
+  ctaLabel?: string
 }
 
 export interface BannerStripBlock {
@@ -303,6 +343,8 @@ export interface BlockDataByType {
   'category-grid': CategoryGridBlock
   'product-shelf': ProductShelfBlock
   'banner-strip': BannerStripBlock
+  'image-banner': ImageBannerBlock
+  'product-highlight': ProductHighlightBlock
   'legal-doc': LegalDocBlock
   'credit-request': CreditRequestBlock
   'gift-card': GiftCardBlock
@@ -346,7 +388,7 @@ export interface StorefrontPage {
 export const BLOCK_TYPES = [
   'page-hero', 'hero-carousel', 'link-cards', 'feature-list', 'stats', 'promo-tiles',
   'cta-band', 'rich-text', 'faq', 'job-list', 'brand-strip', 'category-grid',
-  'product-shelf', 'banner-strip', 'legal-doc', 'credit-request', 'gift-card',
+  'product-shelf', 'banner-strip', 'image-banner', 'product-highlight', 'legal-doc', 'credit-request', 'gift-card',
   'in-store', 'b2b-dashboard', 'b2b-account', 'patio-banner',
   'top-bar', 'assist-bar', 'cat-nav', 'mode-banner', 'footer-service-strip',
   'footer-newsletter', 'footer-columns', 'footer-brand', 'footer-legal',
